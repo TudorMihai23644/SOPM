@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
+import { AchievementList } from '../components/Achievements';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { TextField } from '../components/TextField';
@@ -319,6 +320,9 @@ export function ProfilePage({ initialUser }: { initialUser: MeDto }) {
         </dl>
         <Section title="Profil">
           <ProfileForm me={me} />
+        </Section>
+        <Section title="Realizări">
+          <AchievementList me={me} />
         </Section>
         <Section title="Aspect și accesibilitate">
           <Appearance />

@@ -1,6 +1,7 @@
 import {
   CLIENT_HEADER,
   MOBILE_CLIENT,
+  type AchievementDto,
   type ApiError,
   type AuthResponse,
   type ChangePasswordInput,
@@ -187,6 +188,8 @@ export const api = {
       authed<QuestDto>(`/quests/${id}/participants/${userId}/reject`, post({ reason })),
     excuse: (id: string, userId: string) => authed<QuestDto>(`/quests/${id}/participants/${userId}/excuse`, post()),
   },
+
+  achievements: () => authed<AchievementDto[]>('/achievements'),
 
   shop: {
     get: () => authed<ShopDto>('/shop'),

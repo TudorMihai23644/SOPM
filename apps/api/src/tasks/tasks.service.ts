@@ -139,6 +139,7 @@ export class TasksService {
       });
       const event: HistoryEvent = task.status === 'OVERDUE' ? 'COMPLETED_LATE' : 'COMPLETED';
       await this.log(tx, updated, event, task.status, 'COMPLETED', now, reward.tooFast ? 'TOO_FAST' : null);
+      await this.game.checkAchievements(tx, userId);
       return { task: updated, reward };
     });
   }

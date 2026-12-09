@@ -122,12 +122,12 @@ describe('Echipe și Shared Quests (e2e)', () => {
       const done = await ana.post(`/quests/${q.id}/participants/${bob.id}/validate`).expect(200);
       expect(done.body.status).toBe('COMPLETED');
       expect(done.body.bonusGrantedAt).not.toBeNull();
-
+      // Coechipier: primul Shared Quest validat dă și realizarea (+20 de monede).
       // Personal: 25 × 1,05 (COMBO ziua 1) = 26; validator +5; bonus de grup 50% din 25 = 12.
       for (const p of [ana, bob]) {
         const me = await p.me();
         expect(me.xpTotal).toBe(26 + 5 + 12);
-        expect(me.coins).toBe(10);
+        expect(me.coins).toBe(10 + 20);
         await expectLedgerMatches(p.id);
       }
       const teamRes = await ana.get('/teams/me').expect(200);

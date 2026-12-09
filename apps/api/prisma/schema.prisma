@@ -45,6 +45,8 @@ model User {
   lastStreakDay   String?  @map("last_streak_day") @db.VarChar(10)
   /// Ultima zi de joc deschisă de job-ul daily-rollover (AAAA-LL-ZZ).
   lastRolloverDay String?  @map("last_rollover_day") @db.VarChar(10)
+  /// Zile de joc curate la rând, numărate de daily-rollover (realizarea „Săptămână curată”).
+  cleanDayRun     Int      @default(0) @map("clean_day_run")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -60,6 +62,7 @@ model User {
   validations   QuestParticipant[]   @relation("QuestValidator")
   inventory     InventoryItem[]
   itemUses      ItemUse[]
+  achievements  UserAchievement[]
 
   @@map("users")
 }
@@ -304,4 +307,16 @@ model QuestParticipant {
   @@index([userId, status])
   @@index([status, doneAt])
   @@map("quest_participants")
+}
+
+/// Realizările câștigate (Versiunea 2). Definițiile sunt în pachetul shared; aici doar cine și când.
+model UserAchievement {
+  userId   String   @map("user_id") @db.Uuid
+  code     String   @db.VarChar(40)
+  earnedAt DateTime @default(now()) @map("earned_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
+  @@map("user_achievements")
 }

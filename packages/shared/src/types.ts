@@ -45,6 +45,8 @@ export interface MeDto {
   /** Streak Freeze și poțiuni de viață din inventar. */
   streakFreezes: number;
   hpPotions: number;
+  /** Codurile realizărilor câștigate (insignele). */
+  achievements: string[];
   createdAt: string;
 }
 

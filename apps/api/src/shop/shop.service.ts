@@ -82,6 +82,7 @@ export class ShopService {
           create: { userId, itemId, quantity: 1, equippedIn: slotFree ? item.slot : null, acquiredAt: this.clock.now() },
           update: { quantity: { increment: 1 } },
         });
+        await this.game.checkAchievements(tx, userId);
         return this.respond(tx, userId);
       });
     } catch (error) {

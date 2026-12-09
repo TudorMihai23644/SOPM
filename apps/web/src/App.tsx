@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { ShopThemeSync } from './lib/shop-theme';
+import { AchievementWatcher } from './components/Achievements';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -38,6 +39,7 @@ export function App() {
   return (
     <>
     <ShopThemeSync />
+    <AchievementWatcher />
     <Routes>
       <Route path="/" element={<Protected>{(user) => <HomePage initialUser={user} />}</Protected>} />
       <Route path="/istoric" element={<Protected>{() => <HistoryPage />}</Protected>} />

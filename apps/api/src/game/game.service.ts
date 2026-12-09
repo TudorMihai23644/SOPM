@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, type Difficulty, type LedgerKind, type Task, type User } from '@prisma/client';
+import { Prisma, type PrismaClient, type Difficulty, type LedgerKind, type Task, type User } from '@prisma/client';
 import {
+  ACHIEVEMENT_COINS,
+  ACHIEVEMENTS,
+  newlyEarned,
+  type AchievementStats,
   applyHp,
   capByStamina,
   completionReward,
@@ -126,6 +130,7 @@ export class GameService {
       },
     });
     await this.addStamina(tx, user.id, today, reward.xp);
+    await this.checkAchievements(tx, user.id);
 
     return {
       xp: reward.xp,
@@ -162,6 +167,7 @@ export class GameService {
       data: { xpTotal: { increment: granted }, level: level.level, coins: { increment: level.bonusCoins } },
     });
     await this.addStamina(tx, userId, today, granted);
+    if (level.levelsGained > 0) await this.checkAchievements(tx, userId);
     return granted;
   }
 
@@ -273,6 +279,50 @@ export class GameService {
   async healHp(tx: Tx, userId: string, amount: number, reason: string, ref: LedgerRef): Promise<void> {
     await this.writeLedger(tx, userId, [{ kind: 'HP', delta: amount, reason, ...ref }]);
     await tx.user.update({ where: { id: userId }, data: { hp: { increment: amount } } });
+  }
+
+  /**
+   * Realizările: calculează statisticile, acordă realizările nou atinse (insignă + 20 de monede,
+   * o singură dată; cheia unică din registru și din user_achievements oprește dublarea).
+   * Se apelează în tranzacția care a schimbat statisticile, cu rândul utilizatorului blocat.
+   * O realizare câștigată rămâne câștigată, chiar dacă finalizarea care a adus-o e anulată prin Undo.
+   */
+  async checkAchievements(tx: Tx, userId: string): Promise<string[]> {
+    const user = await this.lockUser(tx, userId);
+    const earned = (await tx.userAchievement.findMany({ where: { userId }, select: { code: true } })).map((a) => a.code);
+    if (earned.length === ACHIEVEMENTS.length) return [];
+
+    const codes = newlyEarned(await this.achievementStats(tx, user), earned);
+    if (codes.length === 0) return [];
+
+    await tx.userAchievement.createMany({ data: codes.map((code) => ({ userId, code })) });
+    await this.writeLedger(
+      tx,
+      userId,
+      codes.map((code) => ({ kind: 'COINS', delta: ACHIEVEMENT_COINS, reason: 'ACHIEVEMENT', refType: 'ACHIEVEMENT', refId: code })),
+    );
+    await tx.user.update({ where: { id: userId }, data: { coins: { increment: ACHIEVEMENT_COINS * codes.length } } });
+    return codes;
+  }
+
+  /** Statisticile din care se decid realizările. */
+  async achievementStats(client: Tx | PrismaClient, user: User): Promise<AchievementStats> {
+    const userId = user.id;
+    const [onTimeTasks, purchases, validatedQuests] = await Promise.all([
+      client.task.count({ where: { ownerId: userId, status: 'COMPLETED', completedFrom: 'UPCOMING' } }),
+      client.rewardLedger.count({ where: { userId, kind: 'COINS', reason: 'PURCHASE' } }),
+      client.questParticipant.count({ where: { userId, status: 'VALIDATED' } }),
+    ]);
+    return {
+      onTimeTasks,
+      cleanDayRun: user.cleanDayRun,
+      streak: user.streakDays,
+      level: user.level,
+      purchases,
+      validatedQuests,
+      // Sesiunile Focus vin odată cu modul Focus.
+      focusSessions: 0,
+    };
   }
 
   private async addStamina(tx: Tx, userId: string, day: string, xp: number): Promise<void> {

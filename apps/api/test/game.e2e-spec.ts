@@ -46,7 +46,7 @@ describe('Gamificare (e2e)', () => {
     const res = await ana.post(`/tasks/${task.id}/complete`).expect(200);
     // Prima zi de serie: 25 × 1,05 = 26 XP.
     expect(res.body.reward).toMatchObject({ xp: 26, coins: 10, hp: 0, multiplier: 1.05, levelsGained: 0, tooFast: false });
-    expect(res.body.user).toMatchObject({ xpTotal: 26, coins: 10, hp: 100, streakDays: 1, staminaUsed: 26 });
+    expect(res.body.user).toMatchObject({ xpTotal: 26, coins: 30, hp: 100, streakDays: 1, staminaUsed: 26 });
     await expectLedgerMatches(ana.id);
   });
 
@@ -80,7 +80,7 @@ describe('Gamificare (e2e)', () => {
 
     await ana.post(`/tasks/${task.id}/complete`).expect(200);
     const undone = await ana.post(`/tasks/${task.id}/undo`).expect(200);
-    expect(undone.body.user).toMatchObject({ xpTotal: 0, coins: 0, staminaUsed: 0 });
+    expect(undone.body.user).toMatchObject({ xpTotal: 0, coins: 20, staminaUsed: 0 });  // realizarea „Prima misiune” rămâne câștigată
 
     const again = await ana.post(`/tasks/${task.id}/complete`).expect(200);
     expect(again.body.reward.xp).toBe(52);
@@ -120,7 +120,7 @@ describe('Gamificare (e2e)', () => {
 
     const res = await ana.post(`/tasks/${task.id}/complete`).expect(200);
     expect(res.body.reward).toMatchObject({ xp: 26, coins: 35, levelsGained: 1, level: 2 });
-    expect(res.body.user).toMatchObject({ level: 2, xpInLevel: 16, coins: 35 });
+    expect(res.body.user).toMatchObject({ level: 2, xpInLevel: 16, coins: 55 });
     await expectLedgerMatches(ana.id);
   });
 

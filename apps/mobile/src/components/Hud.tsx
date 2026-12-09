@@ -1,4 +1,4 @@
-import { shopItem, type MeDto } from '@deadlinehero/shared';
+import { achievement, shopItem, type MeDto } from '@deadlinehero/shared';
 import { Text, View } from 'react-native';
 import { font, space, useTheme } from '../lib/theme';
 import { Card, StatBar } from './ui';
@@ -24,6 +24,7 @@ export function Hud({ me }: { me: MeDto }) {
           <Text style={[font.display, { color: colors.gold, fontSize: 20 }]}>
             {me.nickname}
             {me.equipped.badge ? ` ${shopItem(me.equipped.badge)?.icon ?? ''}` : ''}
+            {me.achievements.length > 0 ? ` ${me.achievements.slice(-4).map((code) => achievement(code)?.icon ?? '').join('')}` : ''}
           </Text>
           <Text style={{ color: colors.muted }}>
             Nivelul {me.level} · {m.label}

@@ -316,6 +316,9 @@ export default function ProfileScreen() {
       <Section title="Profil">
         <ProfileForm me={me} />
       </Section>
+      <Section title="Realizări">
+        <Achievements me={me} />
+      </Section>
       <Section title="Aspect și accesibilitate">
         <Appearance />
       </Section>
@@ -339,5 +342,35 @@ export default function ProfileScreen() {
         <DeleteAccount />
       </Section>
     </Screen>
+  );
+}
+
+function Achievements({ me }: { me: MeDto }) {
+  const { colors } = useTheme();
+  const { data, isLoading, isError } = useQuery({ queryKey: ['achievements', me.achievements.length], queryFn: api.achievements });
+  if (isLoading) return <Loading />;
+  if (isError || !data) return <FormError message="Realizările nu se pot încărca acum." />;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Body muted>
+        {data.filter((a) => a.earnedAt).length} din {data.length} câștigate · fiecare dă o insignă și 20 de monede.
+      </Body>
+      {data.map((a) => (
+        <View
+          key={a.code}
+          accessible
+          accessibilityLabel={`${a.name}: ${a.earnedAt ? 'câștigată' : `${a.progress} din ${a.goal}`}`}
+          style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', opacity: a.earnedAt ? 1 : 0.6 }}
+        >
+          <Text style={{ fontSize: 22 }}>{a.icon}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: a.earnedAt ? colors.gold : colors.ink, fontWeight: '800' }}>{a.name}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              {a.description} · {a.earnedAt ? 'câștigată' : `${a.progress}/${a.goal}`}
+            </Text>
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }

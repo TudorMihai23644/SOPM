@@ -51,7 +51,7 @@ describe('Magazin și inventar (e2e)', () => {
   it('cumpără un obiect, scade aurul, îl pune în inventar și îl echipează dacă slotul e liber', async () => {
     const ana = await player();
     const res = await ana.buy('theme-frost').expect(200);
-    expect(res.body.user).toMatchObject({ coins: 350, equipped: { theme: 'theme-frost' } });
+    expect(res.body.user).toMatchObject({ coins: 350 + 20, equipped: { theme: 'theme-frost' } });
     expect(res.body.shop.items.find((i: { id: string }) => i.id === 'theme-frost')).toMatchObject({ owned: 1, equipped: true });
 
     // Al doilea obiect din același slot nu-l înlocuiește pe primul.
@@ -80,7 +80,7 @@ describe('Magazin și inventar (e2e)', () => {
     const results = await Promise.all([1, 2, 3].map(() => ana.buy('hp-potion', 'cheie-dublu-click-1')));
     expect(results.every((r) => r.status === 200)).toBe(true);
     const me = await ana.me();
-    expect(me).toMatchObject({ coins: 470, hpPotions: 1 });
+    expect(me).toMatchObject({ coins: 470 + 20, hpPotions: 1 });
     // O cheie nouă înseamnă o cumpărare nouă.
     await ana.buy('hp-potion', 'cheie-dublu-click-2').expect(200);
     expect((await ana.me()).hpPotions).toBe(2);
@@ -89,9 +89,10 @@ describe('Magazin și inventar (e2e)', () => {
 
   it('cumpărările simultane nu duc aurul sub zero', async () => {
     const ana = await player(100);
-    const results = await Promise.all(['hp-potion', 'hp-potion', 'hp-potion', 'hp-potion'].map((id) => ana.buy(id)));
-    expect(results.filter((r) => r.status === 200)).toHaveLength(3);
-    expect(await ana.me()).toMatchObject({ coins: 10, hpPotions: 3 });
+    // 100 − 30 + 20 (realizarea „Cumpărător”) = 90: încă trei poțiuni, apoi aurul se termină.
+    const results = await Promise.all(Array.from({ length: 5 }, () => 'hp-potion').map((id) => ana.buy(id)));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(4);
+    expect(await ana.me()).toMatchObject({ coins: 0, hpPotions: 4 });
     await expectCoinsMatchLedger(ana.id);
   });
 

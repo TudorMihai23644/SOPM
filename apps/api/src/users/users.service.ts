@@ -27,6 +27,7 @@ export function toMeDto(
   staminaUsed: number,
   teamId: string | null = null,
   inventory: Pick<InventoryItem, 'itemId' | 'quantity' | 'equippedIn'>[] = [],
+  achievements: string[] = [],
 ): MeDto {
   const equipped: Equipped = { ...EMPTY_EQUIPPED };
   for (const row of inventory) if (row.equippedIn) equipped[row.equippedIn as EquipSlot] = row.itemId;
@@ -58,6 +59,7 @@ export function toMeDto(
     equipped,
     streakFreezes: quantity(STREAK_FREEZE_ID),
     hpPotions: quantity(HP_POTION_ID),
+    achievements,
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -72,7 +74,7 @@ export class UsersService {
   async getMe(userId: string, client: PrismaService | Prisma.TransactionClient = this.prisma): Promise<MeDto> {
     const user = await client.user.findUnique({
       where: { id: userId },
-      include: { membership: { select: { teamId: true } }, inventory: true },
+      include: { membership: { select: { teamId: true } }, inventory: true, achievements: { orderBy: { earnedAt: 'asc' } } },
     });
     if (!user) throw new AppError(HttpStatus.UNAUTHORIZED, 'INVALID_SESSION', 'Contul nu mai există');
     const now = this.clock.now();
@@ -80,6 +82,6 @@ export class UsersService {
     const stamina = await client.dailyStamina.findUnique({
       where: { userId_gameDay: { userId, gameDay: new Date(`${today}T00:00:00Z`) } },
     });
-    return toMeDto(user, now, stamina?.xpAwarded ?? 0, user.membership?.teamId ?? null, user.inventory);
+    return toMeDto(user, now, stamina?.xpAwarded ?? 0, user.membership?.teamId ?? null, user.inventory, user.achievements.map((a) => a.code));
   }
 }

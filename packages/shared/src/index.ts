@@ -8,3 +8,4 @@ export * from './time';
 export * from './types';
 export * from './rules';
 export * from './shop';
+export * from './achievements';

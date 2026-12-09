@@ -51,10 +51,15 @@ export class RolloverService {
     if (last === today) return 0;
 
     let rewarded = 0;
+    let cleanDayRun = user.cleanDayRun;
     if (last && last < today) {
       const first = addDays(today, -MAX_CATCH_UP_DAYS) > last ? addDays(today, -MAX_CATCH_UP_DAYS) : last;
+      // Zile sărite peste fereastra de recuperare nu se mai pot verifica: seria de zile curate se rupe.
+      if (first > last) cleanDayRun = 0;
       for (let day = first; day < today; day = addDays(day, 1)) {
-        if (await this.isCleanDay(user, day)) {
+        const clean = await this.isCleanDay(user, day);
+        cleanDayRun = clean ? cleanDayRun + 1 : 0;
+        if (clean) {
           const gained = await this.prisma.$transaction((tx) => this.game.grantCleanDay(tx, user.id, day));
           if (gained > 0) rewarded += 1;
         }
@@ -63,7 +68,12 @@ export class RolloverService {
     // Ziua încheiată fără misiune la timp: un Streak Freeze din inventar păstrează seria.
     await this.prisma.$transaction((tx) => this.game.bridgeStreak(tx, user.id, today));
     // Actualizare condiționată: două rulări simultane nu deschid ziua de două ori.
-    await this.prisma.user.updateMany({ where: { id: user.id, lastRolloverDay: last }, data: { lastRolloverDay: today } });
+    const opened = await this.prisma.user.updateMany({
+      where: { id: user.id, lastRolloverDay: last },
+      data: { lastRolloverDay: today, cleanDayRun },
+    });
+    // „Săptămână curată” și seria legată cu Streak Freeze se verifică la deschiderea zilei.
+    if (opened.count > 0) await this.prisma.$transaction((tx) => this.game.checkAchievements(tx, user.id));
     return rewarded;
   }
 

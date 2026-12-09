@@ -6,6 +6,7 @@ import { consumeSilentUpdate } from '../lib/player';
 import { activeTasksQuery } from '../lib/queries';
 import { emitScene, supportsWebGL } from '../scene/events';
 import { Orb } from './Orb';
+import { AchievementBadges } from './Achievements';
 import { HeroPortrait, moodForHp } from './Portrait';
 import { StatBar } from './StatBar';
 
@@ -79,6 +80,11 @@ export function Hud({ me }: { me: MeDto }) {
             {badge && (
               <span className="ml-2 text-base" title={badge.name} aria-label={`Insignă: ${badge.name}`}>
                 {badge.icon}
+              </span>
+            )}
+            {me.achievements.length > 0 && (
+              <span className="ml-2">
+                <AchievementBadges codes={me.achievements} max={4} />
               </span>
             )}
           </p>
