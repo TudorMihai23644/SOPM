@@ -114,6 +114,13 @@ export default function TaskScreen() {
           <DifficultyPicker value={values.difficulty} error={errors.difficulty} onChange={(difficulty) => setValues({ ...values, difficulty })} />
         )}
         <Button title={task ? 'Salvează' : 'Adaugă misiunea'} loading={busy} onPress={() => void submit()} />
+        {task && (
+          <Button
+            title="⏱ Focus pe această misiune"
+            variant="secondary"
+            onPress={() => router.replace({ pathname: '/focus', params: { taskId: task.id } })}
+          />
+        )}
         <Button title="Renunță" variant="ghost" onPress={() => router.back()} />
       </Screen>
     </KeyboardAvoidingView>

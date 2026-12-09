@@ -70,7 +70,7 @@ export class ProfileService {
         createdAt: true,
       },
     });
-    const [tasks, history, ledger, stamina, membership, participation, inventory, itemUses, achievements] = await Promise.all([
+    const [tasks, history, ledger, stamina, membership, participation, inventory, itemUses, achievements, focusSessions] = await Promise.all([
       this.prisma.task.findMany({ where: { ownerId: userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.historyLog.findMany({ where: { userId }, orderBy: [{ at: 'asc' }, { seq: 'asc' }] }),
       this.prisma.rewardLedger.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
@@ -86,6 +86,7 @@ export class ProfileService {
       this.prisma.inventoryItem.findMany({ where: { userId }, orderBy: { acquiredAt: 'asc' } }),
       this.prisma.itemUse.findMany({ where: { userId }, orderBy: { usedAt: 'asc' } }),
       this.prisma.userAchievement.findMany({ where: { userId }, orderBy: { earnedAt: 'asc' } }),
+      this.prisma.focusSession.findMany({ where: { userId }, orderBy: { startedAt: 'asc' } }),
     ]);
 
     return {
@@ -101,6 +102,7 @@ export class ProfileService {
       inventory,
       itemUses,
       achievements,
+      focusSessions,
     };
   }
 }

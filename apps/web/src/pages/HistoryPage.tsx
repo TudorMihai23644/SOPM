@@ -2,6 +2,7 @@ import { HISTORY_EVENT_LABELS, type HistoryEntryDto } from '@deadlinehero/shared
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { AppHeader } from '../components/AppHeader';
 import { Button } from '../components/Button';
+import { FocusHistory } from '../components/FocusHistory';
 import { api } from '../lib/api';
 import { formatDateTime } from '../lib/time';
 
@@ -71,6 +72,8 @@ export function HistoryPage() {
             Încarcă mai multe
           </Button>
         )}
+
+        <FocusHistory />
       </main>
     </div>
   );

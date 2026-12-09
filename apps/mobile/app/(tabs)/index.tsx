@@ -122,7 +122,10 @@ export default function QuestLogScreen() {
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
           <Title>Tabla de misiuni</Title>
-          <Button title="+ Nouă" onPress={() => router.push('/task')} accessibilityLabel="Misiune nouă" />
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <Button title="⏱ Focus" variant="secondary" onPress={() => router.push('/focus')} accessibilityLabel="Mod Focus" />
+            <Button title="+ Nouă" onPress={() => router.push('/task')} accessibilityLabel="Misiune nouă" />
+          </View>
         </View>
 
         <FormError message={error ?? undefined} />

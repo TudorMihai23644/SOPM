@@ -48,6 +48,7 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="task" options={{ ...modal, title: 'Misiune' }} />
           <Stack.Screen name="quest-new" options={{ ...modal, title: 'Shared Quest nou' }} />
+          <Stack.Screen name="focus" options={{ ...modal, title: 'Focus', gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!authed}>
           <Stack.Screen name="login" />

@@ -41,6 +41,21 @@ export interface GameConfig {
   /** HP adus de o poțiune din magazin (Versiunea 2). */
   hpPotionHp: number;
   hpPotionsPerDay: number;
+  /** Modul Focus (Versiunea 2): XP bonus per sesiune, după dificultatea activității. */
+  focusXp: Record<Difficulty, number>;
+  focusDefaultMinutes: number;
+  focusMinMinutes: number;
+  focusMaxMinutes: number;
+  focusBreakMinutes: number;
+  focusLongBreakMinutes: number;
+  focusLongBreakEvery: number;
+  focusRewardedPerDay: number;
+  /** Fracțiunea din durata planificată care trebuie să treacă pe server. */
+  focusMinRatio: number;
+  /** Cât poate sta aplicația în fundal înainte ca sesiunea să fie întreruptă. */
+  focusBackgroundSeconds: number;
+  /** focus-cleanup: sesiunile RUNNING după durata planificată + acest timp devin INTERRUPTED. */
+  focusCleanupGraceSeconds: number;
 }
 
 export const DEFAULT_GAME_CONFIG: GameConfig = {
@@ -75,4 +90,15 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   validatorRewardsPerDay: 3,
   hpPotionHp: 25,
   hpPotionsPerDay: 2,
+  focusXp: { EASY: 5, MEDIUM: 10, HARD: 15 },
+  focusDefaultMinutes: 25,
+  focusMinMinutes: 15,
+  focusMaxMinutes: 50,
+  focusBreakMinutes: 5,
+  focusLongBreakMinutes: 15,
+  focusLongBreakEvery: 4,
+  focusRewardedPerDay: 4,
+  focusMinRatio: 0.95,
+  focusBackgroundSeconds: 15,
+  focusCleanupGraceSeconds: 300,
 };

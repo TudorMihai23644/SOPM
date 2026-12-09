@@ -308,10 +308,11 @@ export class GameService {
   /** Statisticile din care se decid realizările. */
   async achievementStats(client: Tx | PrismaClient, user: User): Promise<AchievementStats> {
     const userId = user.id;
-    const [onTimeTasks, purchases, validatedQuests] = await Promise.all([
+    const [onTimeTasks, purchases, validatedQuests, focusSessions] = await Promise.all([
       client.task.count({ where: { ownerId: userId, status: 'COMPLETED', completedFrom: 'UPCOMING' } }),
       client.rewardLedger.count({ where: { userId, kind: 'COINS', reason: 'PURCHASE' } }),
       client.questParticipant.count({ where: { userId, status: 'VALIDATED' } }),
+      client.focusSession.count({ where: { userId, status: 'COMPLETED' } }),
     ]);
     return {
       onTimeTasks,
@@ -320,8 +321,7 @@ export class GameService {
       level: user.level,
       purchases,
       validatedQuests,
-      // Sesiunile Focus vin odată cu modul Focus.
-      focusSessions: 0,
+      focusSessions,
     };
   }
 

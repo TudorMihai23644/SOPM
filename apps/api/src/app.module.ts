@@ -8,6 +8,7 @@ import { GameModule } from './game/game.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { AchievementsModule } from './achievements/achievements.module';
+import { FocusModule } from './focus/focus.module';
 import { ShopModule } from './shop/shop.module';
 import { TasksModule } from './tasks/tasks.module';
 import { TeamsModule } from './teams/teams.module';
@@ -30,6 +31,7 @@ const scheduler = process.env.NODE_ENV === 'test' ? [] : [ScheduleModule.forRoot
     TeamsModule,
     ShopModule,
     AchievementsModule,
+    FocusModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

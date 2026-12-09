@@ -9,6 +9,7 @@ import type {
   QuestDto,
   ResetPasswordInput,
   AchievementDto,
+  FocusSummaryDto,
   ShopActionResponse,
   ShopDto,
   TeamDto,
@@ -170,6 +171,10 @@ export const api = {
     authed<Page<HistoryEntryDto>>(`/history?limit=50${cursor ? `&cursor=${cursor}` : ''}`),
 
   achievements: () => authed<AchievementDto[]>('/achievements'),
+
+  focus: {
+    history: () => authed<FocusSummaryDto>('/focus/history'),
+  },
 
   shop: {
     get: () => authed<ShopDto>('/shop'),

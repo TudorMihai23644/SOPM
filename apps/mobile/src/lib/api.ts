@@ -7,6 +7,8 @@ import {
   type ChangePasswordInput,
   type CreateQuestInput,
   type CreateTaskInput,
+  type FocusActionResponse,
+  type FocusSummaryDto,
   type HistoryEntryDto,
   type LoginInput,
   type MeDto,
@@ -16,6 +18,7 @@ import {
   type RegisterInput,
   type ShopActionResponse,
   type ShopDto,
+  type StartFocusInput,
   type TaskActionResponse,
   type TaskDto,
   type TaskStatus,
@@ -190,6 +193,13 @@ export const api = {
   },
 
   achievements: () => authed<AchievementDto[]>('/achievements'),
+
+  focus: {
+    history: () => authed<FocusSummaryDto>('/focus/history'),
+    start: (input: StartFocusInput) => authed<FocusActionResponse>('/focus/start', post(input)),
+    finish: (id: string) => authed<FocusActionResponse>(`/focus/${id}/finish`, post()),
+    interrupt: (id: string) => authed<FocusActionResponse>(`/focus/${id}/interrupt`, post()),
+  },
 
   shop: {
     get: () => authed<ShopDto>('/shop'),
