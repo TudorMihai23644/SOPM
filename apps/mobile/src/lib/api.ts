@@ -15,6 +15,7 @@ import {
   type MyTeamResponse,
   type Page,
   type QuestDto,
+  type RaidResponse,
   type RegisterInput,
   type ShopActionResponse,
   type ShopDto,
@@ -174,6 +175,7 @@ export const api = {
 
   teams: {
     mine: () => authed<MyTeamResponse>('/teams/me'),
+    raid: () => authed<RaidResponse>('/teams/me/raid'),
     create: (name: string) => authed<TeamDto>('/teams', post({ name })),
     join: (code: string) => authed<TeamDto>('/teams/join', post({ code })),
     leave: () => authed<void>('/teams/me/leave', post()),

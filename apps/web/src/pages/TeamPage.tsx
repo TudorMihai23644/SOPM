@@ -11,6 +11,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState, type FormEvent } from 'react';
 import { AppHeader } from '../components/AppHeader';
+import { RaidPanel } from '../components/RaidPanel';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { QuestCard, type QuestActions } from '../components/QuestCard';
@@ -344,6 +345,7 @@ export function TeamPage({ initialUser }: { initialUser: MeDto }) {
         ) : team.data.team ? (
           <>
             <TeamPanel team={team.data.team} me={me} />
+            <RaidPanel me={me} />
             <QuestBoard team={team.data.team} me={me} />
           </>
         ) : (

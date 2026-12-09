@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import {
   createQuestSchema,
   createTeamSchema,
@@ -7,12 +7,15 @@ import {
   type CreateQuestData,
   type MyTeamResponse,
   type QuestDto,
+  type RaidResponse,
   type TeamDto,
 } from '@deadlinehero/shared';
 import type { z } from 'zod';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CLOCK, type Clock } from '../common/clock';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { RaidService } from '../game/raid.service';
 import { QuestErrors, TeamErrors } from './errors';
 import { QuestsService } from './quests.service';
 import { TeamsService } from './teams.service';
@@ -23,7 +26,11 @@ const MemberId = () => new ParseUUIDPipe({ exceptionFactory: () => TeamErrors.me
 @Controller('teams')
 @UseGuards(JwtAuthGuard)
 export class TeamsController {
-  constructor(private readonly teams: TeamsService) {}
+  constructor(
+    private readonly teams: TeamsService,
+    private readonly raid: RaidService,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
 
   @Post()
   create(
@@ -45,6 +52,14 @@ export class TeamsController {
   @Get('me')
   mine(@CurrentUserId() userId: string): Promise<MyTeamResponse> {
     return this.teams.getMine(userId);
+  }
+
+  /** Raidul de echipă (Versiunea 2): bossul săptămânii și cel de săptămâna trecută. */
+  @Get('me/raid')
+  async raidView(@CurrentUserId() userId: string): Promise<RaidResponse> {
+    const view = await this.raid.view(userId, this.clock.now());
+    if (!view) throw TeamErrors.noTeam();
+    return view;
   }
 
   @Post('me/leave')

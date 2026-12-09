@@ -26,6 +26,7 @@ export function useTeamRealtime(onEvent?: (event: TeamEvent, payload: TeamEventP
       void queryClient.invalidateQueries({ queryKey: ['team'] });
       void queryClient.invalidateQueries({ queryKey: ['quests'] });
       void queryClient.invalidateQueries({ queryKey: ['me'] });
+      void queryClient.invalidateQueries({ queryKey: ['raid'] });
     };
 
     socket = io(SOCKET_URL, {

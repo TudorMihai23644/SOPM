@@ -170,7 +170,7 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <h3 className="font-display font-bold text-ink">{item.name}</h3>
-                            <span className="font-display text-sm font-bold text-gold">◈ {item.price}</span>
+                            <span className="font-display text-sm font-bold text-gold">{item.price > 0 ? `◈ ${item.price}` : 'Trofeu de raid'}</span>
                           </div>
                           <p className="text-sm text-muted">{item.description}</p>
                           <p className="text-xs text-muted">

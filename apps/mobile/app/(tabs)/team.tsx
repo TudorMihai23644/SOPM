@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Share, Text, View } from 'react-native';
 import { QuestCard, type QuestActions } from '../../src/components/QuestCard';
+import { RaidCard } from '../../src/components/RaidCard';
 import { Body, Button, Card, Empty, Field, FormError, Label, Loading, Notice, Screen, StatBar, Title } from '../../src/components/ui';
 import { api, ApiRequestError, fieldErrors } from '../../src/lib/api';
 import { useAuth } from '../../src/lib/auth';
@@ -265,6 +266,7 @@ export default function TeamScreen() {
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['team'] });
     void queryClient.invalidateQueries({ queryKey: ['quests'] });
+    void queryClient.invalidateQueries({ queryKey: ['raid'] });
   };
 
   return (
@@ -279,6 +281,7 @@ export default function TeamScreen() {
       ) : team.data.team ? (
         <>
           <TeamPanel team={team.data.team} me={me.data} />
+          <RaidCard me={me.data} />
           <QuestBoard team={team.data.team} me={me.data} haptics={!settings.calm} />
         </>
       ) : (

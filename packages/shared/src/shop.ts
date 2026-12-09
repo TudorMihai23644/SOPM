@@ -71,7 +71,16 @@ export const SHOP_ITEMS: readonly ShopItemDef[] = [
   { id: HP_POTION_ID, kind: 'CONSUMABLE', slot: null, name: 'Poțiune de viață', description: '+25 HP. Cel mult 2 poțiuni pe zi.', price: 30, minLevel: 1, icon: '🧪', maxOwned: 5 },
 ];
 
-const BY_ID = new Map(SHOP_ITEMS.map((item) => [item.id, item]));
+/** Trofeele de raid (Versiunea 2): insigne care nu se vând, câștigate când echipa învinge bossul săptămânii. */
+export const RAID_LOOT: readonly ShopItemDef[] = [
+  { id: 'raid-fang', kind: 'BADGE', slot: 'badge', name: 'Colțul dragonului', description: 'Trofeu de raid: primul boss învins cu echipa.', price: 0, minLevel: 1, icon: '🦷', maxOwned: 1 },
+  { id: 'raid-banner', kind: 'BADGE', slot: 'badge', name: 'Steagul raidului', description: 'Trofeu de raid: al doilea boss învins.', price: 0, minLevel: 1, icon: '🚩', maxOwned: 1 },
+  { id: 'raid-crystal', kind: 'BADGE', slot: 'badge', name: 'Craniul de cristal', description: 'Trofeu de raid: al treilea boss învins.', price: 0, minLevel: 1, icon: '🔮', maxOwned: 1 },
+  { id: 'raid-bone-crown', kind: 'BADGE', slot: 'badge', name: 'Coroana de oase', description: 'Trofeu de raid: al patrulea boss învins.', price: 0, minLevel: 1, icon: '🦴', maxOwned: 1 },
+];
+
+const FOR_SALE = new Map(SHOP_ITEMS.map((item) => [item.id, item]));
+const BY_ID = new Map([...SHOP_ITEMS, ...RAID_LOOT].map((item) => [item.id, item]));
 
 export function shopItem(id: string): ShopItemDef | undefined {
   return BY_ID.get(id);
@@ -84,7 +93,8 @@ export function purchaseError(
   itemId: string,
   player: { coins: number; level: number; owned: number },
 ): PurchaseError | null {
-  const item = shopItem(itemId);
+  // Trofeele de raid nu se vând.
+  const item = FOR_SALE.get(itemId);
   if (!item) return 'UNKNOWN_ITEM';
   if (player.level < item.minLevel) return 'LEVEL_TOO_LOW';
   if (player.owned >= item.maxOwned) return 'ALREADY_OWNED';

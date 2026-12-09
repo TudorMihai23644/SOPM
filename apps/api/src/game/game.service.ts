@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { RaidService } from './raid.service';
 import { Prisma, type PrismaClient, type Difficulty, type LedgerKind, type Task, type User } from '@prisma/client';
 import {
   ACHIEVEMENT_COINS,
@@ -54,6 +55,8 @@ const addDays = (day: string, days: number) =>
  */
 @Injectable()
 export class GameService {
+  constructor(private readonly raid: RaidService) {}
+
   /** Blochează rândul utilizatorului; toate schimbările de sold trec pe aici. */
   async lockUser(tx: Tx, userId: string): Promise<User> {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
@@ -130,6 +133,8 @@ export class GameService {
       },
     });
     await this.addStamina(tx, user.id, today, reward.xp);
+    // Raidul: XP-ul primit la timp lovește bossul echipei.
+    if (!input.late) await this.raid.hit(tx, user.id, reward.xp, now);
     await this.checkAchievements(tx, user.id);
 
     return {
@@ -167,6 +172,7 @@ export class GameService {
       data: { xpTotal: { increment: granted }, level: level.level, coins: { increment: level.bonusCoins } },
     });
     await this.addStamina(tx, userId, today, granted);
+    await this.raid.hit(tx, userId, granted, now);
     if (level.levelsGained > 0) await this.checkAchievements(tx, userId);
     return granted;
   }
@@ -200,6 +206,7 @@ export class GameService {
     });
 
     if (xp > 0 && task.completedAt) {
+      await this.raid.unhit(tx, user.id, xp, task.completedAt);
       const day = gameDayOf(task.completedAt, user.timezone, config.gameDayStartHour);
       await tx.dailyStamina.updateMany({
         where: { userId: user.id, gameDay: dayKey(day) },

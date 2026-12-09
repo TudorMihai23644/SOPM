@@ -64,6 +64,8 @@ model User {
   itemUses      ItemUse[]
   achievements  UserAchievement[]
   focusSessions FocusSession[]
+  raidHits      RaidContribution[]
+  raidRewards   RaidReward[]
 
   @@map("users")
 }
@@ -246,6 +248,7 @@ model Team {
 
   members TeamMember[]
   quests  Quest[]
+  raids   Raid[]
 
   @@map("teams")
 }
@@ -348,4 +351,53 @@ model FocusSession {
   @@index([userId, startedAt])
   @@index([status, startedAt])
   @@map("focus_sessions")
+}
+
+/// Raidul de echipă (Versiunea 2): un boss pe săptămână (luni–duminică, ora României).
+model Raid {
+  id         String    @id @default(uuid()) @db.Uuid
+  teamId     String    @map("team_id") @db.Uuid
+  /// Lunea săptămânii (AAAA-LL-ZZ).
+  weekStart  String    @map("week_start") @db.VarChar(10)
+  maxHp      Int       @map("max_hp")
+  damage     Int       @default(0)
+  startsAt   DateTime  @map("starts_at")
+  endsAt     DateTime  @map("ends_at")
+  defeatedAt DateTime? @map("defeated_at")
+
+  team          Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  contributions RaidContribution[]
+  rewards       RaidReward[]
+
+  @@unique([teamId, weekStart])
+  @@map("raids")
+}
+
+/// Cât HP i-a scos fiecare membru bossului.
+model RaidContribution {
+  raidId String @map("raid_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  damage Int    @default(0)
+
+  raid Raid @relation(fields: [raidId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([raidId, userId])
+  @@map("raid_contributions")
+}
+
+/// Recompensele unui boss învins: notate la victorie, plătite apoi fiecărui membru (job raid-payout).
+model RaidReward {
+  raidId String    @map("raid_id") @db.Uuid
+  userId String    @map("user_id") @db.Uuid
+  coins  Int
+  itemId String?   @map("item_id") @db.VarChar(40)
+  paidAt DateTime? @map("paid_at")
+
+  raid Raid @relation(fields: [raidId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([raidId, userId])
+  @@index([paidAt])
+  @@map("raid_rewards")
 }

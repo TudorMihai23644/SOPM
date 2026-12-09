@@ -10,6 +10,7 @@ import type {
   ResetPasswordInput,
   AchievementDto,
   FocusSummaryDto,
+  RaidResponse,
   ShopActionResponse,
   ShopDto,
   TeamDto,
@@ -133,6 +134,7 @@ export const api = {
 
   teams: {
     mine: () => authed<MyTeamResponse>('/teams/me'),
+    raid: () => authed<RaidResponse>('/teams/me/raid'),
     create: (name: string) => authed<TeamDto>('/teams', { method: 'POST', body: JSON.stringify({ name }) }),
     join: (code: string) => authed<TeamDto>('/teams/join', { method: 'POST', body: JSON.stringify({ code }) }),
     leave: () => authed<void>('/teams/me/leave', { method: 'POST' }),

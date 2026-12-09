@@ -7,6 +7,7 @@ import {
   HP_POTION_ID,
   potionHeal,
   purchaseError,
+  RAID_LOOT,
   SHOP_ITEMS,
   shopItem,
   type PurchaseError,
@@ -148,7 +149,8 @@ export class ShopService {
     const potionsUsedToday = await client.itemUse.count({ where: { userId, itemId: HP_POTION_ID, gameDay: today } });
     const owned = new Map(user.inventory.map((row) => [row.itemId, row]));
     return {
-      items: SHOP_ITEMS.map((item) => ({
+      // Trofeele de raid apar doar după ce au fost câștigate (nu se vând).
+      items: [...SHOP_ITEMS, ...RAID_LOOT.filter((item) => owned.has(item.id))].map((item) => ({
         ...item,
         owned: owned.get(item.id)?.quantity ?? 0,
         equipped: Boolean(owned.get(item.id)?.equippedIn),
