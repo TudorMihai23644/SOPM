@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
+import { ReminderSettings } from '../../src/components/ReminderSettings';
 import { Body, Button, Card, Field, FormError, Label, Loading, Notice, Screen, Title } from '../../src/components/ui';
 import { api, fieldErrors } from '../../src/lib/api';
 import { useAuth } from '../../src/lib/auth';
@@ -318,6 +319,9 @@ export default function ProfileScreen() {
       </Section>
       <Section title="Realizări">
         <Achievements me={me} />
+      </Section>
+      <Section title="Amintiri">
+        <ReminderSettings />
       </Section>
       <Section title="Aspect și accesibilitate">
         <Appearance />

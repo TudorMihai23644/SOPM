@@ -2,6 +2,7 @@ import type { LoginInput, MeDto, RegisterInput } from '@deadlinehero/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, refreshSession, setSessionLostHandler } from './api';
+import { cancelAllReminders } from './reminders';
 
 type AuthState = { status: 'loading' } | { status: 'anonymous' } | { status: 'authenticated'; user: MeDto };
 
@@ -21,6 +22,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   const forget = useCallback(() => {
+    // Amintirile contului închis nu mai trebuie să sune.
+    void cancelAllReminders();
     queryClient.clear();
     setState({ status: 'anonymous' });
   }, [queryClient]);
