@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>DeadlineHero — Project Charter</title>
+<!-- Sursa pentru „DeadlineHero - Project Charter.pdf”. Regenerare:
+     chrome --headless --no-pdf-header-footer --print-to-pdf="DeadlineHero - Project Charter.pdf" docs/project-charter.html -->
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 20mm 20mm;
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #777; }
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 10.5pt/1.55 "Segoe UI", Arial, sans-serif; color: #1f1f1f; margin: 0; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: #1a1a1a; }
+  h1 { font-size: 26pt; margin: 0 0 18pt; letter-spacing: -0.3pt; }
+  h2 { font-size: 16pt; margin: 22pt 0 8pt; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 16pt 0 6pt; break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 9.5pt; }
+  table.narrow { width: auto; min-width: 50%; }
+  th { background: #f3f3f1; color: #666; font-weight: 400; text-align: left; }
+  th, td { border: 1px solid #e2e2dc; padding: 5pt 7pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  .num { text-align: right; white-space: nowrap; }
+  .note { color: #555; font-size: 9.5pt; }
+  .check { border-left: 3px solid #b08d3c; background: #faf7ef; padding: 6pt 10pt; margin: 6pt 0 12pt; break-inside: avoid; font-size: 9.8pt; }
+  .check strong:first-child { display: block; margin-bottom: 2pt; }
+  .check ul { margin: 0; }
+  .appendix { break-before: page; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f1; padding: 0 2pt; }
+</style>
+</head>
+<body>
+
+<h1>DeadlineHero — Project Charter</h1>
+
+<h2>Scopul proiectului</h2>
+<p>DeadlineHero este o aplicație web care transformă sarcinile personale într-un joc: finalizezi activități la timp și primești XP și monede, întârzii și pierzi HP. Se adresează studenților care vor să-și termine sarcinile la timp, singuri sau într-o echipă de până la 4 persoane.</p>
+<p>Aplicația are o versiune web și una mobilă (Android și iOS) și se joacă ca un RPG dark fantasy: pe web, un cavaler 3D animat luptă cu scheleții care răsar din misiunile ratate, iar fiecare misiune îndeplinită la timp crește experiența, aurul și seria jucătorului.</p>
+
+<table class="narrow">
+  <tr><th>Element</th><th>Valoare</th></tr>
+  <tr><td>Sponsor</td><td>De completat (cadrul didactic coordonator)</td></tr>
+  <tr><td>Responsabil de produs</td><td>Eremia Simona</td></tr>
+  <tr><td>Durată</td><td>16 noiembrie 2026 – 10 ianuarie 2027 (8 săptămâni)</td></tr>
+</table>
+
+<h2>Obiective și criterii de succes</h2>
+<p>Fiecare obiectiv are un criteriu verificabil la demo-ul final.</p>
+<table>
+  <tr><th style="width:50%">Obiectiv</th><th>Cum verificăm că e atins</th></tr>
+  <tr><td>Utilizatorul creează și gestionează activități cu termen, dificultate și stare automată (Urmează, Completă, Anulată, Restant)</td><td>Testele de integrare UC1–UC4 trec; o activitate depășită devine Restant fără intervenție</td></tr>
+  <tr><td>Finalizarea la timp aduce XP și monede; întârzierea scade HP; o activitate Restantă poate fi finalizată cu recompensă redusă</td><td>Testele unitare ale regulilor de joc trec pentru toate cazurile din Specificații</td></tr>
+  <tr><td>Echipele de 2–4 membri creează Shared Quests, validate de un coleg (termen 48 h), cu bonus de grup</td><td>Testele Playwright UC5–UC6 trec; bonusul se acordă o singură dată, doar după validarea tuturor</td></tr>
+  <tr><td>Recompensele nu pot fi obținute prin trucuri (anti-farming)</td><td>Testele adversariale trec: cereri duble, ceas client, auto-validare, 200 de finalizări consecutive</td></tr>
+  <tr><td>Aplicația e publicată online și testată cu 5–10 colegi</td><td>Aplicația e online din Săpt. 5; cel puțin 5 răspunsuri la formularul de feedback</td></tr>
+  <tr><td>Produs stabil la predare</td><td>0 bug-uri <em>Must</em> deschise pe 10 ianuarie 2027</td></tr>
+  <tr><td>Jocul se simte ca un RPG: eroul 3D, monștrii pentru misiunile ratate, seria (COMBO), efecte și sunete</td><td>Animațiile urmează evenimentele din joc (atac, lovitură, cădere, nivel nou); lista de misiuni apare fără să aștepte scena 3D; în modul calm și fără WebGL aplicația merge cu portretul 2D</td></tr>
+</table>
+
+<h2>Glosar</h2>
+<p>Termenii de mai jos apar în tot documentul. Valorile exacte, regulile de calcul și verificările pentru fiecare funcție sunt în <strong>Anexa A — Cum funcționează aplicația</strong>; cine implementează sau testează o funcție pornește de acolo.</p>
+<table>
+  <tr><th style="width:24%">Termen</th><th>Ce înseamnă</th></tr>
+  <tr><td>Activitate (misiune)</td><td>O sarcină personală cu titlu, descriere opțională, termen și dificultate. În interfață se numește „misiune”.</td></tr>
+  <tr><td>Dificultate</td><td>Ușoară, Medie sau Grea. Stabilește câte XP și monede aduce activitatea și câte HP pierzi dacă o ratezi. Nu se mai poate schimba după creare.</td></tr>
+  <tr><td>Stare</td><td><strong>Urmează</strong> (termenul n-a trecut), <strong>Restant</strong> (termenul a trecut și activitatea nu e terminată), <strong>Completă</strong>, <strong>Anulată</strong>.</td></tr>
+  <tr><td>Ziua de joc</td><td>Intervalul 04:00 – 03:59 în fusul orar al utilizatorului. Stamina, seria și limitele zilnice se numără pe ziua de joc, ca cine lucrează după miezul nopții să nu piardă ziua.</td></tr>
+  <tr><td>XP (experiență)</td><td>Punctele primite când termini o activitate. XP-ul total nu scade niciodată (excepție: Undo) și stabilește nivelul.</td></tr>
+  <tr><td>Nivel</td><td>Treapta jucătorului, calculată din XP-ul total. Pornește de la 1; fiecare nivel cere cu 50 XP mai mult decât cel dinainte.</td></tr>
+  <tr><td>Monede (aur)</td><td>Moneda jocului, primită la finalizarea la timp și la fiecare nivel nou. Se pierd 20% la KO.</td></tr>
+  <tr><td>HP (viață)</td><td>Între 0 și 100; pornește de la 100. Scade când o activitate devine Restantă și crește la finalizări la timp și în zilele curate.</td></tr>
+  <tr><td>KO</td><td>Ce se întâmplă când HP ajunge la 0: pierzi 20% din monede, iar HP revine la 50.</td></tr>
+  <tr><td>Stamina</td><td>Plafonul zilnic de XP: cel mult 150 XP pe zi de joc, din toate sursele. Oprește farming-ul.</td></tr>
+  <tr><td>Seria (COMBO)</td><td>Numărul de zile de joc la rând în care ai terminat la timp cel puțin o activitate care a adus XP. Fiecare zi adaugă +5% XP, până la ×1,5.</td></tr>
+  <tr><td>Zi curată</td><td>O zi de joc cu cel puțin o finalizare la timp și nicio sarcină devenită Restantă. Aduce +10 HP a doua zi la 04:00.</td></tr>
+  <tr><td>Undo</td><td>Anularea unei finalizări în cel mult 10 secunde, o singură dată per activitate. Retrage tot ce a adus finalizarea.</td></tr>
+  <tr><td>Amânare</td><td>Mutarea termenului unei activități mai târziu. Cel mult 2 amânări; după prima, recompensa se înjumătățește.</td></tr>
+  <tr><td>Anti-farming</td><td>Regulile care împiedică obținerea de recompense prin trucuri: Stamina, minimum 60 de secunde între creare și finalizare, limite de creare, o singură recompensă per activitate, regulile jocului calculate doar pe server.</td></tr>
+  <tr><td>Echipă (Guild)</td><td>Un grup de 1–4 utilizatori. Un utilizator e în cel mult o echipă. Creatorul este <strong>lider</strong>; ceilalți intră cu un <strong>cod de invitație</strong> de 6 caractere.</td></tr>
+  <tr><td>Shared Quest</td><td>O sarcină comună a echipei, cu cel puțin 2 participanți. Fiecare participant o marchează ca terminată, iar un coleg îi validează munca.</td></tr>
+  <tr><td>Validare</td><td>Confirmarea, de către alt membru al echipei, că un participant și-a făcut partea. Fără răspuns în 48 h, completarea se validează automat.</td></tr>
+  <tr><td>Bonus de grup</td><td>Recompensa în plus pentru un Shared Quest terminat de toți la timp și validat de colegi: XP pentru fiecare participant, monede în seiful echipei și XP de echipă.</td></tr>
+  <tr><td>Seiful echipei / XP de echipă</td><td>Monedele și XP-ul comune ale echipei, din bonusurile de grup. XP-ul de echipă stabilește nivelul echipei.</td></tr>
+  <tr><td>Istoric (Cronică)</td><td>Jurnalul tuturor schimbărilor de stare ale activităților, care se poate filtra. Nu se poate modifica de utilizator.</td></tr>
+  <tr><td>Monstru / Boss</td><td>Fiecare activitate Restantă apare ca un schelet în scena de luptă; una Restantă de dificultate Grea apare ca Boss (schelet războinic, mai mare).</td></tr>
+  <tr><td>Mod calm</td><td>Setare care oprește efectele, sunetele și scena 3D; eroul apare ca portret 2D.</td></tr>
+</table>
+
+<h2>Livrabile</h2>
+<ul>
+  <li>Aplicația web și aplicația mobilă (Android și iOS), cu conturi, activități, gamificare (XP, HP, monede, nivel, Stamina, serie), echipe și istoric, în stil RPG dark fantasy, cu o scenă de luptă 3D animată.</li>
+  <li>Documentație: Project Charter, Project Plan, Specificații de proiectare, manual de utilizare și README de instalare.</li>
+  <li>Demo final pentru sponsor pe 10 ianuarie 2027.</li>
+</ul>
+
+<h2>În afara proiectului</h2>
+<p>Următoarele rămân pentru Versiunea 2, după 10 ianuarie 2027 (circa 101 h estimate, WBS 7.2–7.8; aplicația mobilă, WBS 7.1, a trecut în Versiunea 1):</p>
+<table class="narrow">
+  <tr><th>WBS</th><th>Funcționalitate</th></tr>
+  <tr><td>7.2</td><td>Modul Focus (Pomodoro)</td></tr>
+  <tr><td>7.3</td><td>Remindere locale pe mobil</td></tr>
+  <tr><td>7.4</td><td>Magazin, inventar și teme</td></tr>
+  <tr><td>7.5</td><td>Realizări și Streak Freeze</td></tr>
+  <tr><td>7.6</td><td>Raidul de echipă</td></tr>
+  <tr><td>7.7</td><td>Activități recurente și subtask-uri</td></tr>
+  <tr><td>7.8</td><td>Modul offline și localizarea RO/EN</td></tr>
+</table>
+<p>Eroul (avatarul), seria și aplicația mobilă au trecut din Versiunea 2 în Versiunea 1 (vezi „Schimbări de scop”). Statisticile nu sunt planificate nici în Versiunea 2; se adaugă în WBS doar cu acordul echipei.</p>
+
+<h2>Constrângeri și presupuneri</h2>
+<ul>
+  <li><strong>Capacitate:</strong> 4 membri × 10 h/săptămână = 40 h/săptămână; în săptămânile de sărbători (Săpt. 6–7) presupunem doar 75%, adică 30 h.</li>
+  <li><strong>Încărcare:</strong> planificăm 239 h din 300 h disponibile (circa 80%); nicio săptămână nu depășește 85%.</li>
+  <li><strong>Buget:</strong> 0 lei; folosim doar planuri gratuite de hosting și servicii.</li>
+  <li><strong>Tehnologie:</strong> monorepo cu npm workspaces, NestJS, PostgreSQL cu Prisma, web cu React și Vite, scena 3D cu Three.js (modele KayKit, licență CC0), mobil cu Expo și React Native; regulile de joc rulează doar pe server.</li>
+</ul>
+
+<h2>Comunicare și control</h2>
+<ul>
+  <li>Întâlnire săptămânală (status, blocaje, demo intern): 1 h per membru; 30 min în Săpt. 6–7.</li>
+  <li>Planul și starea taskurilor se țin în Project Plan (foaia Taskuri), actualizate de fiecare responsabil.</li>
+  <li>Poarta 1 (13 decembrie 2026) și Poarta 2 (27 decembrie 2026): echipa decide dacă trece mai departe sau taie din <em>Should</em>.</li>
+  <li>Orice schimbare de scop cere acordul celor 4 membri și scoaterea unui element echivalent.</li>
+</ul>
+
+<h2>Calendar</h2>
+<p>Proiectul are 4 repere în 8 săptămâni; săptămânile de mai jos sunt cele din Project Plan (foaia Taskuri).</p>
+<table>
+  <tr><th style="width:28%">Etapă</th><th style="width:18%">Data</th><th>Ce trebuie să fie gata</th></tr>
+  <tr><td>Start</td><td>16 noiembrie 2026</td><td>Întâlnire de lansare, roluri</td></tr>
+  <tr><td>M0 Fundații</td><td>29 noiembrie 2026</td><td>Repo, CI, bază de date, conturi, profil, resetare parolă, interfață de bază, hosting ales</td></tr>
+  <tr><td>M1 Activități și gamificare (Poarta 1)</td><td>13 decembrie 2026</td><td>Activități complete (inclusiv amânare și istoric) și sistemul XP/HP/monede/Stamina, cu aspectul de joc (eroul, monștrii, seria)</td></tr>
+  <tr><td>M2 Echipe (Poarta 2)</td><td>27 decembrie 2026</td><td>Echipe și Shared Quests cu validare și bonus de grup, scena de luptă 3D; aplicația e online din 20 decembrie. Actualizarea în timp real se termină în Săpt. 7</td></tr>
+  <tr><td>M3 Demo final</td><td>10 ianuarie 2027</td><td>Aplicația stabilă și publicată, documentația, demo</td></tr>
+</table>
+
+<h2>Pașii de realizare a aplicației</h2>
+<p>Fiecare pas se bazează pe cel dinainte și are un rezultat pe care îl putem testa. Coloana „Detalii” trimite la secțiunea din Anexa A cu regulile exacte și verificările pasului.</p>
+<table>
+  <tr><th>Pas</th><th style="width:36%">Ce facem</th><th>Rezultat</th><th>Săpt.</th><th>Detalii</th></tr>
+  <tr><td>1</td><td>Pregătim proiectul: repo, structură, bază de date, CI, verificarea planurilor gratuite de hosting</td><td>Proiect gol care pornește și trece testele; hosting ales</td><td>1</td><td>—</td></tr>
+  <tr><td>2</td><td>Login: înregistrare, autentificare, deconectare</td><td>Utilizatorul își face cont și intră în aplicație</td><td>1</td><td>A.1</td></tr>
+  <tr><td>3</td><td>Profil, resetare parolă și interfața de bază</td><td>Utilizatorul își vede profilul și își poate reseta parola</td><td>2</td><td>A.1</td></tr>
+  <tr><td>4</td><td>Creare activitate: titlu, termen, dificultate</td><td>Activitatea apare în listă cu starea „Urmează”</td><td>2</td><td>A.2</td></tr>
+  <tr><td>5</td><td>Lista de activități, formular, editare și ștergere</td><td>Utilizatorul vede, modifică și șterge activități</td><td>3</td><td>A.2</td></tr>
+  <tr><td>6</td><td>Stări și tranziții: Completă, Anulată, Restant, cu Undo de 10 secunde</td><td>La depășirea termenului activitatea devine automat Restant</td><td>2–3</td><td>A.3</td></tr>
+  <tr><td>7</td><td>Istoric (Log)</td><td>Fiecare schimbare de stare e înregistrată și se poate filtra</td><td>3–4</td><td>A.3</td></tr>
+  <tr><td>8</td><td>Amânare de termen, de maximum 2 ori</td><td>A treia amânare e refuzată; recompensa se reduce</td><td>4</td><td>A.2, A.4</td></tr>
+  <tr><td>9</td><td>XP, nivel și monede la finalizarea la timp</td><td>Recompensa se acordă o singură dată</td><td>3–4</td><td>A.4, A.5</td></tr>
+  <tr><td>10</td><td>HP: scade la întârziere, penalizare la 0, regenerare</td><td>HP-ul se vede pe ecran și se modifică corect</td><td>4</td><td>A.6</td></tr>
+  <tr><td>11</td><td>Stamina, seria (COMBO) și anti-farming (plafon zilnic, minimum 60 s, limite de creare)</td><td>Recompensele nu pot fi obținute prin trucuri; zilele la rând cresc bonusul de XP</td><td>4</td><td>A.4, A.7</td></tr>
+  <tr><td>12</td><td>Aspect RPG dark fantasy, cu temă întunecată și deschisă: eroul, monștrii pentru misiunile ratate, efecte, sunete și mod calm</td><td>Fiecare acțiune din joc are un efect vizibil; modul calm le oprește</td><td>4–5</td><td>A.10</td></tr>
+  <tr><td>13</td><td>Scena de luptă 3D pe web: cavaler animat, schelete pentru misiunile ratate, Boss</td><td>Eroul atacă, e lovit, cade și se ridică după evenimentele din joc; fără WebGL rămâne portretul 2D</td><td>5</td><td>A.10</td></tr>
+  <tr><td>14</td><td>Aplicația mobilă (Expo) pentru Android și iOS</td><td>Aceleași funcții pe telefon, cu swipe și vibrații</td><td>2–7</td><td>A.10</td></tr>
+  <tr><td>15</td><td>Echipe: creare, intrare cu cod, plecare (2–4 membri) și ecranul Echipă</td><td>Utilizatorii se pot grupa într-o echipă</td><td>4–5</td><td>A.8</td></tr>
+  <tr><td>16</td><td>Shared Quests: creare și completare de către fiecare membru</td><td>Echipa vede sarcina comună și progresul fiecăruia</td><td>5</td><td>A.9</td></tr>
+  <tr><td>17</td><td>Validare de către un coleg, termen de 48 h, bonus de grup</td><td>Bonusul se acordă doar după ce toți sunt validați</td><td>5–6</td><td>A.9</td></tr>
+  <tr><td>18</td><td>Publicare online timpurie și backup</td><td>Aplicația rulează public; o actualizăm continuu</td><td>5</td><td>—</td></tr>
+  <tr><td>19</td><td>Ecrane pentru Shared Quests și actualizare în timp real</td><td>Membrii văd schimbările fără reîncărcare</td><td>6–7</td><td>A.9</td></tr>
+  <tr><td>20</td><td>Teste de securitate și de abuz</td><td>Datele unui utilizator nu pot fi văzute de altul</td><td>6–7</td><td>A.1, A.7</td></tr>
+  <tr><td>21</td><td>Ștergere cont și export de date</td><td>Cerințele de confidențialitate sunt acoperite</td><td>7</td><td>A.1</td></tr>
+  <tr><td>22</td><td>Playtest online cu 5–10 colegi</td><td>Avem feedback înainte de stabilizare</td><td>7</td><td>—</td></tr>
+  <tr><td>23</td><td>Corecturi, documentație și demo final</td><td>Aplicația stabilă și predată pe 10 ianuarie 2027</td><td>8</td><td>—</td></tr>
+</table>
+
+<h2>Riscuri principale</h2>
+<p>Cel mai mare risc e timpul: sărbătorile cad în Săpt. 6–7, așa că acolo am planificat mai puțin.</p>
+<table>
+  <tr><th style="width:45%">Risc</th><th>Ce facem</th></tr>
+  <tr><td>Timpul echipei scade (sărbători 21 decembrie – 3 ianuarie, examene)</td><td>Planificăm circa 80% din capacitate și doar 30 h în Săpt. 6–7; mutăm munca grea în Săpt. 2–5; tăiem întâi din <em>Should</em></td></tr>
+  <tr><td>Puțini testeri disponibili în perioada sărbătorilor</td><td>Recrutăm colegii în Săpt. 5; aplicația e online din Săpt. 5; playtestul e online și asincron, cu formular</td></tr>
+  <tr><td>Planul gratuit de hosting nu suportă WebSocket sau oprește serverul inactiv</td><td>Verificăm în Săpt. 1; dacă nu merge, actualizăm ecranul Echipă prin interogare periodică; variantă locală cu Docker</td></tr>
+  <tr><td>Un membru lipsește (boală, examen) și blochează o zonă</td><td>Fiecare zonă are un înlocuitor (secțiunea Echipa); codul trece prin review, deci cel puțin doi oameni îl cunosc</td></tr>
+  <tr><td>Scopul crește pe parcurs</td><td>Orice adăugare cere acordul celor 4 membri și scoaterea unui element echivalent</td></tr>
+  <tr><td>Recompense obținute prin trucuri</td><td>Reguli de joc doar pe server, o singură recompensă per activitate, teste adversariale dedicate</td></tr>
+  <tr><td>Scena 3D e prea grea pentru telefoane sau calculatoare slabe</td><td>Se încarcă separat, după lista de misiuni; modelele au fost reduse de la 13 MB la 1,2 MB; modul calm și browserele fără WebGL folosesc portretul 2D</td></tr>
+  <tr><td>Grafica ia timp de la funcțiile de bază (echipe, securitate, publicare)</td><td>Aspectul de joc și scena 3D sunt deja făcute; orice grafică nouă așteaptă până după Poarta 2</td></tr>
+</table>
+
+<h2>Schimbări de scop</h2>
+<p>Șase elemente au intrat în Versiunea 1 după aprobarea inițială a Charter-ului; toate sunt deja implementate. Conform regulii de scop, cei 4 membri le confirmă și decid dacă scot un element echivalent din plan.</p>
+<table>
+  <tr><th style="width:20%">Schimbare</th><th style="width:18%">Înainte</th><th>Acum, în Versiunea 1</th><th style="width:14%">Acordul echipei</th></tr>
+  <tr><td>Eroul (avatarul)</td><td>Versiunea 2</td><td>Cavaler 3D animat; portret 2D în modul calm, cu 4 stări după viață</td><td>De confirmat</td></tr>
+  <tr><td>Seria (COMBO)</td><td>Versiunea 2</td><td>+5% XP pentru fiecare zi la rând cu o misiune terminată la timp, maximum ×1,5</td><td>De confirmat</td></tr>
+  <tr><td>Monștrii pentru misiunile ratate</td><td>Nu exista</td><td>Un schelet pentru fiecare misiune restantă; schelet războinic pentru Boss</td><td>De confirmat</td></tr>
+  <tr><td>Scena de luptă 3D</td><td>Nu exista</td><td>Temniță cu torțe, animații de atac, lovitură, cădere și nivel nou</td><td>De confirmat</td></tr>
+  <tr><td>Stilul vizual RPG dark fantasy</td><td>Nu era stabilit</td><td>Temă întunecată (piatră, fier și aur) și temă deschisă (pergament), pe web și pe mobil; efecte și sunete de joc; mod calm</td><td>De confirmat</td></tr>
+  <tr><td>Aplicația mobilă</td><td>Versiunea 2 (WBS 7.1)</td><td>Android și iOS, prin Expo: misiuni, echipe, profil și cronică, cu swipe și vibrații; fără scena 3D</td><td>De confirmat</td></tr>
+</table>
+<p>Rămân în Versiunea 2: Streak Freeze (protecția seriei), magazinul cu obiectele pentru erou, realizările, raidul de echipă și reminderele pe mobil.</p>
+
+<h2>Echipa</h2>
+<p>Fiecare membru are o zonă și un înlocuitor; orele sunt cele planificate în Săpt. 1–8.</p>
+<table>
+  <tr><th>Membru</th><th>Rol</th><th>Responsabil de</th><th>Înlocuitor</th><th>Ore planificate</th></tr>
+  <tr><td>Eremia Simona</td><td>Responsabil de produs</td><td>Conturi, activități, istoric, prioritizare, playtest</td><td>Batrineanu Tudor</td><td>65</td></tr>
+  <tr><td>Alecu Cosmin</td><td>Coordonator de proces</td><td>Gamificare, securitate, CI/CD</td><td>Eremia Simona</td><td>59</td></tr>
+  <tr><td>Batrineanu Tudor</td><td>Dezvoltator</td><td>Echipe și Shared Quests, hosting</td><td>Alecu Cosmin</td><td>58</td></tr>
+  <tr><td>Boghici Camelia</td><td>Dezvoltator interfață</td><td>Design și ecrane web, teste de interfață</td><td>Batrineanu Tudor</td><td>57</td></tr>
+</table>
+
+<!-- ====================================================================== -->
+<section class="appendix">
+<h2>Anexa A — Cum funcționează aplicația</h2>
+<p>Anexa descrie, pentru cineva nou în proiect, ce face fiecare funcție, cu valorile exacte. Fiecare secțiune se încheie cu <strong>Cum verificăm</strong>: scenarii pe care le poate rula oricine, manual sau ca test automat. Toate regulile de joc se calculează pe server; interfața doar afișează rezultatul. Valorile numerice stau într-un singur loc în cod (<code>packages/shared/src/config.ts</code>), ca web, mobil și server să folosească aceleași cifre.</p>
+
+<h3>A.1 Conturi, sesiuni și confidențialitate</h3>
+<ul>
+  <li><strong>Înregistrare:</strong> email (unic, nu contează literele mari), parolă de 10–128 caractere, poreclă de 3–20 caractere (litere, cifre, <code>.</code> <code>_</code> <code>-</code>, unică) și fus orar (implicit Europe/Bucharest). După înregistrare utilizatorul e deja autentificat.</li>
+  <li><strong>Autentificare:</strong> la email sau parolă greșită mesajul e același, „Email sau parolă greșită”, ca să nu se afle ce conturi există. Sesiunea durează 30 de zile; tokenul de acces expiră la 15 minute și se reînnoiește automat.</li>
+  <li><strong>Resetare parolă:</strong> se trimite pe email un link valabil 30 de minute, folosibil o singură dată. Răspunsul e același și pentru emailuri inexistente. După resetare sau schimbarea parolei, toate sesiunile vechi se închid.</li>
+  <li><strong>Profil:</strong> se pot schimba porecla și fusul orar. Profilul arată nivelul, XP-ul, HP-ul, monedele și seria.</li>
+  <li><strong>Export de date:</strong> un fișier JSON cu profilul, activitățile, istoricul, registrul de recompense, Stamina pe zile, echipa și participările la Shared Quests. Nu conține parole sau tokenuri.</li>
+  <li><strong>Ștergere cont:</strong> cere parola. Se șterg toate datele utilizatorului; dacă era într-o echipă, iese din ea cu aceleași reguli ca la plecare (A.8).</li>
+  <li><strong>Limite de cereri:</strong> 100 de cereri pe minut per IP; autentificare 10/minut, „Am uitat parola” 5/minut.</li>
+  <li><strong>Izolare:</strong> un utilizator nu poate citi sau modifica activitățile, istoricul sau echipa altcuiva. O resursă a altui utilizator răspunde ca una inexistentă.</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Înregistrare cu o parolă de 9 caractere → refuzată; cu un email deja folosit → „Există deja un cont cu acest email”.</li>
+  <li>Login cu email inexistent și login cu parolă greșită → același mesaj.</li>
+  <li>Linkul de resetare folosit a doua oară sau după 30 de minute → „Linkul de resetare a expirat sau a fost deja folosit”.</li>
+  <li>Utilizatorul B cere activitatea lui A după id → „nu există”.</li>
+  <li>Ștergere cont cu parolă greșită → refuzată; cu parola corectă → nu se mai poate face login.</li>
+</ul></div>
+
+<h3>A.2 Activități</h3>
+<ul>
+  <li><strong>Câmpuri:</strong> titlu de 1–120 caractere (obligatoriu), descriere de cel mult 2000 de caractere, termen (dată și oră), dificultate (Ușoară, Medie, Grea).</li>
+  <li><strong>Termenul</strong> trebuie să fie la cel puțin 60 de secunde în viitor, la creare și la orice mutare.</li>
+  <li><strong>Dificultatea nu se schimbă după creare</strong>, ca recompensa să nu poată fi umflată după ce munca e făcută.</li>
+  <li><strong>Editare:</strong> titlul, descrierea și termenul se pot modifica doar cât activitatea e în starea Urmează.</li>
+  <li><strong>Amânare:</strong> mutarea termenului mai târziu. Sunt permise cel mult 2 amânări per activitate; a treia e refuzată. Mutarea termenului mai devreme nu e amânare și nu se numără. O activitate amânată măcar o dată aduce jumătate din recompensă (A.4).</li>
+  <li><strong>Limite:</strong> cel mult 30 de activități create pe zi de joc (ștergerea uneia nu eliberează locul) și cel mult 100 active (Urmează + Restant) în același timp.</li>
+  <li><strong>Lista</strong> se poate filtra după stare și sorta după termen sau după ultima modificare.</li>
+  <li><strong>Ștergere:</strong> posibilă în orice stare; în istoric rămâne o intrare „Ștearsă”. Recompensele deja primite rămân.</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Activitate cu termenul peste 30 de secunde → refuzată; peste 2 minute → apare în listă cu starea Urmează.</li>
+  <li>Cererea de schimbare a dificultății → refuzată.</li>
+  <li>Trei amânări la rând pe aceeași activitate → primele două reușesc, a treia e refuzată.</li>
+  <li>A 31-a activitate creată în aceeași zi de joc → refuzată, chiar dacă unele au fost șterse.</li>
+  <li>Editarea unei activități Complete sau Anulate → refuzată.</li>
+</ul></div>
+
+<h3>A.3 Stări, Undo și istoric</h3>
+<table>
+  <tr><th style="width:22%">Din starea</th><th style="width:22%">În starea</th><th>Când</th></tr>
+  <tr><td>—</td><td>Urmează</td><td>La creare</td></tr>
+  <tr><td>Urmează</td><td>Restant</td><td>Automat, când trece termenul. Se pierde HP (A.6)</td></tr>
+  <tr><td>Urmează</td><td>Completă</td><td>Utilizatorul o termină la timp: recompensă întreagă</td></tr>
+  <tr><td>Restant</td><td>Completă</td><td>Utilizatorul o termină după termen: recompensă redusă (A.4)</td></tr>
+  <tr><td>Urmează sau Restant</td><td>Anulată</td><td>Utilizatorul renunță. Nu primește nimic; HP-ul pierdut nu se întoarce</td></tr>
+  <tr><td>Completă</td><td>Urmează sau Restant</td><td>Undo în 10 secunde. Dacă termenul a trecut între timp, revine ca Restant</td></tr>
+</table>
+<ul>
+  <li><strong>Completă și Anulată sunt stări finale</strong>, în afara ferestrei de Undo.</li>
+  <li><strong>Restant fără intervenție:</strong> un job pe server verifică periodic termenele, iar lista se actualizează și la fiecare citire. Dacă serverul a stat oprit, la pornire recuperează toate activitățile depășite. Penalizarea de HP se aplică o singură dată per activitate.</li>
+  <li><strong>Undo</strong> e posibil doar pentru finalizare, în cel mult 10 secunde și o singură dată per activitate. Retrage tot ce a adus finalizarea: XP, monede, HP și nivelul, iar XP-ul se scade și din Stamina zilei.</li>
+  <li><strong>Istoricul</strong> înregistrează: Creată, Completată la timp, Completată cu întârziere, Anulată, A devenit restantă, Finalizare anulată (Undo), Termen amânat, Ștearsă. Fiecare intrare are data, starea veche și starea nouă și se poate filtra. O intrare „restantă” care a dus la KO are nota „KO”.</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Activitate cu termenul peste 2 minute, lăsată neatinsă → după termen are starea Restant, HP-ul a scăzut, iar în istoric apare „A devenit restantă”.</li>
+  <li>Finalizare, apoi Undo după 5 secunde → activitatea revine la Urmează, iar XP-ul și monedele revin la valorile de dinainte.</li>
+  <li>Undo după 11 secunde sau un al doilea Undo pe aceeași activitate → refuzat.</li>
+  <li>Două cereri „Finalizează” trimise simultan → o singură recompensă.</li>
+</ul></div>
+
+<h3>A.4 Recompensa la finalizare (XP și monede)</h3>
+<table class="narrow">
+  <tr><th>Dificultate</th><th class="num">XP</th><th class="num">Monede</th><th class="num">HP pierdut dacă e restantă</th></tr>
+  <tr><td>Ușoară</td><td class="num">10</td><td class="num">5</td><td class="num">5</td></tr>
+  <tr><td>Medie</td><td class="num">25</td><td class="num">10</td><td class="num">10</td></tr>
+  <tr><td>Grea</td><td class="num">50</td><td class="num">20</td><td class="num">15</td></tr>
+</table>
+<p>Recompensa se calculează în ordinea de mai jos. Fiecare rotunjire e în jos, la număr întreg.</p>
+<ol>
+  <li><strong>Prea rapid:</strong> dacă au trecut mai puțin de 60 de secunde de la creare, activitatea devine Completă, dar nu aduce nimic (XP 0, monede 0, HP 0). Interfața afișează motivul.</li>
+  <li><strong>Pornim de la valorile din tabel</strong>, după dificultate.</li>
+  <li><strong>Restantă:</strong> XP × 0,25, monede 0.</li>
+  <li><strong>Amânată cel puțin o dată:</strong> XP × 0,5 și monede × 0,5.</li>
+  <li><strong>COMBO</strong> (doar la timp): XP × (1 + 0,05 × zilele de serie, inclusiv ziua de azi), cel mult × 1,5.</li>
+  <li><strong>Stamina:</strong> XP-ul se taie la cât a mai rămas din cele 150 XP ale zilei. Dacă XP-ul ajunge 0, nici monedele nu se mai dau.</li>
+  <li><strong>HP:</strong> o finalizare la timp care aduce XP dă +5 HP (cel mult 100).</li>
+  <li><strong>Nivel nou:</strong> +25 de monede pentru fiecare nivel câștigat (A.5).</li>
+</ol>
+<table>
+  <tr><th style="width:52%">Exemplu</th><th>Rezultat</th></tr>
+  <tr><td>Medie, la timp, prima zi de serie, Stamina liberă</td><td>25 × 1,05 = 26 XP, 10 monede, +5 HP</td></tr>
+  <tr><td>Medie, la timp, a 4-a zi de serie</td><td>25 × 1,20 = 30 XP, 10 monede, +5 HP</td></tr>
+  <tr><td>Grea, la timp, a 10-a zi de serie</td><td>50 × 1,50 = 75 XP, 20 monede, +5 HP (seria e plafonată la ×1,5)</td></tr>
+  <tr><td>Grea, restantă</td><td>50 × 0,25 = 12 XP, 0 monede, 0 HP, fără COMBO</td></tr>
+  <tr><td>Grea, amânată o dată, la timp, prima zi de serie</td><td>50 × 0,5 = 25 → 25 × 1,05 = 26 XP; 20 × 0,5 = 10 monede; +5 HP</td></tr>
+  <tr><td>Grea, la timp, prima zi de serie, 140 XP deja primite azi</td><td>52 XP tăiate la 10 XP (Stamina), 20 monede, +5 HP</td></tr>
+  <tr><td>Orice activitate, după ce s-au strâns 150 XP azi</td><td>0 XP, 0 monede, 0 HP; seria nu crește</td></tr>
+  <tr><td>Finalizată la 30 de secunde după creare</td><td>0 XP, 0 monede, 0 HP</td></tr>
+</table>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Fiecare rând din tabelul de exemple este un test unitar al regulilor de joc și trebuie să dea exact rezultatul din tabel.</li>
+  <li>Finalizare, Undo, din nou finalizare → recompensa se primește o singură dată în total, nu de două ori.</li>
+  <li>Ceasul telefonului sau al calculatorului dat înainte nu schimbă nimic: serverul folosește doar ora lui.</li>
+</ul></div>
+
+<h3>A.5 Niveluri</h3>
+<p>Toată lumea începe la nivelul 1 cu 0 XP. Pentru a trece de la nivelul L la L + 1 sunt necesare <strong>100 + 50 × (L − 1)</strong> XP, adică 100, 150, 200, 250 … XP-ul total pentru a ajunge la nivelul L este <strong>25 × (L − 1) × (L + 2)</strong>.</p>
+<table class="narrow">
+  <tr><th>Nivel</th><th class="num">XP total necesar</th><th class="num">XP până la nivelul următor</th></tr>
+  <tr><td>1</td><td class="num">0</td><td class="num">100</td></tr>
+  <tr><td>2</td><td class="num">100</td><td class="num">150</td></tr>
+  <tr><td>3</td><td class="num">250</td><td class="num">200</td></tr>
+  <tr><td>4</td><td class="num">450</td><td class="num">250</td></tr>
+  <tr><td>5</td><td class="num">700</td><td class="num">300</td></tr>
+  <tr><td>10</td><td class="num">2 700</td><td class="num">550</td></tr>
+</table>
+<p>Fiecare nivel nou aduce 25 de monede și pornește animația „nivel nou”. Bara de XP arată progresul în nivelul curent (de exemplu 130 XP total = nivelul 2, 30 din 150).</p>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>99 XP → nivel 1; 100 XP → nivel 2; 249 XP → nivel 2; 250 XP → nivel 3.</li>
+  <li>Un câștig care trece peste două niveluri deodată dă 50 de monede bonus.</li>
+</ul></div>
+
+<h3>A.6 HP, KO și regenerare</h3>
+<ul>
+  <li>HP pornește de la 100 și nu poate depăși 100.</li>
+  <li><strong>Pierdere:</strong> când o activitate sau o participare la un Shared Quest devine Restantă, se pierd 5 / 10 / 15 HP (Ușoară / Medie / Grea), o singură dată per sarcină.</li>
+  <li><strong>KO:</strong> dacă HP ajunge la 0 sau mai jos, se pierd 20% din monede (rotunjit în jos), iar HP revine imediat la 50. Penalizarea se aplică o singură dată.</li>
+  <li><strong>Regenerare:</strong> +5 HP la fiecare finalizare la timp care aduce XP; +10 HP pentru fiecare zi curată, acordat după 04:00 în ziua următoare. Dacă serverul a stat oprit, recuperează cel mult ultimele 7 zile.</li>
+  <li><strong>Zi curată:</strong> în ziua de joc a existat cel puțin o finalizare la timp (care n-a fost „prea rapidă”) sau un Shared Quest validat la timp, și nicio sarcină n-a devenit Restantă.</li>
+  <li><strong>Eroul</strong> are 4 stări după HP: plin de vlagă (70–100), stabil (30–69), rănit (1–29), căzut (0).</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>HP 100, o activitate Grea devine Restantă → HP 85.</li>
+  <li>HP 10 și 200 de monede, o activitate Grea devine Restantă → KO: HP 50, monede 160.</li>
+  <li>O zi cu o finalizare la timp și fără restanțe, cu HP 80 → a doua zi după ora 04:00, HP 90. Job-ul rulat de două ori nu dă de două ori.</li>
+</ul></div>
+
+<h3>A.7 Stamina, seria și anti-farming</h3>
+<ul>
+  <li><strong>Stamina:</strong> cel mult 150 XP pe zi de joc, din toate sursele (activități, Shared Quests, bonus de grup, validări). Se resetează la 04:00, ora utilizatorului.</li>
+  <li><strong>Seria:</strong> crește cu 1 când termini la timp, cu XP, o activitate într-o zi de joc care urmează imediat după ultima zi de serie. A doua finalizare din aceeași zi nu o mai crește. După o zi de joc fără o asemenea finalizare, seria se pierde și pornește din nou de la 1. Finalizările întârziate și cele fără XP nu se numără.</li>
+  <li><strong>Anti-farming</strong>, pe lângă Stamina: minimum 60 de secunde între creare și finalizare; termen la cel puțin 60 de secunde în viitor; 30 de activități create pe zi și 100 active; dificultatea fixată la creare; o recompensă per activitate, garantată de baza de date, chiar la cereri trimise simultan; toate calculele și ora vin de la server.</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Zeci de finalizări rapide într-o zi → XP-ul câștigat în ziua respectivă nu trece de 150; finalizările de peste plafon aduc 0 XP și 0 monede.</li>
+  <li>Finalizări la timp în 3 zile de joc consecutive → seria 3, multiplicator × 1,15. O zi sărită → seria afișată 0, iar următoarea finalizare o pornește de la 1.</li>
+  <li>O finalizare la 03:30 se numără pentru ziua de joc anterioară.</li>
+</ul></div>
+
+<h3>A.8 Echipe (Guild)</h3>
+<ul>
+  <li><strong>Creare:</strong> nume de 3–30 caractere. Creatorul devine lider și primește un cod de invitație de 6 caractere, fără caractere ușor de confundat (fără 0, O, 1, I, L).</li>
+  <li><strong>Intrare:</strong> cu codul (nu contează literele mari). Un utilizator e în cel mult o echipă; o echipă are cel mult 4 membri.</li>
+  <li><strong>Liderul</strong> poate scoate un membru, poate genera un cod nou (cel vechi nu mai merge) și poate scuti un participant la un Shared Quest (A.9).</li>
+  <li><strong>Plecare</strong> (sau scoatere, sau ștergerea contului): participările lui încă nevalidate devin „Scutit”; dacă pleacă liderul, conducerea trece la membrul cel mai vechi; o echipă rămasă fără membri se șterge.</li>
+  <li><strong>Ecranul Echipă</strong> arată membrii, nivelul echipei, XP-ul de echipă, seiful și câte bonusuri de grup s-au dat azi (din 3).</li>
+  <li><strong>Nivelul echipei:</strong> de la nivelul L la L + 1 sunt necesari 200 + 100 × (L − 1) XP de echipă (200, 300, 400 …).</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Al 5-lea utilizator care intră cu codul → „Echipa are deja 4 membri”.</li>
+  <li>Un membru al unei echipe încearcă să intre în alta → „Faci deja parte dintr-o echipă”.</li>
+  <li>După „cod nou”, codul vechi → „Nu există nicio echipă cu acest cod”.</li>
+  <li>Liderul pleacă → cel mai vechi membru devine lider; ultimul membru pleacă → echipa dispare.</li>
+</ul></div>
+
+<h3>A.9 Shared Quests: completare, validare și bonus de grup</h3>
+<ul>
+  <li><strong>Creare:</strong> orice membru, dacă echipa are cel puțin 2 membri. Are titlu, descriere, termen și dificultate, ca o activitate, plus participanții: cel puțin 2, implicit toată echipa.</li>
+  <li><strong>Stările unui participant:</strong> În lucru → (apasă „Terminat”) Așteaptă validare → Validat. La termen, cine e încă În lucru devine Restant și pierde HP o singură dată; poate apăsa totuși „Terminat”, iar completarea se socotește întârziată.</li>
+  <li><strong>Validare:</strong> o face orice alt membru al echipei, niciodată participantul însuși. La validare participantul primește recompensa personală, calculată ca în A.4 (fără amânări). Validatorul primește +5 XP, de cel mult 3 ori pe zi de joc.</li>
+  <li><strong>Respingere:</strong> cu un motiv de 3–200 de caractere. Participantul revine la În lucru, sau la Restant dacă termenul a trecut.</li>
+  <li><strong>Validare automată:</strong> o completare nevalidată în 48 de ore se validează automat; participantul primește recompensa personală, dar quest-ul nu mai poate da bonus de grup.</li>
+  <li><strong>Încheiere:</strong> quest-ul devine Încheiat când toți participanții, mai puțin cei scutiți, sunt validați. Dacă toți sunt scutiți, quest-ul se anulează.</li>
+  <li><strong>Bonus de grup</strong>, acordat o singură dată, doar dacă: au rămas cel puțin 2 participanți nescutiți, toți au terminat la timp, nimeni n-a fost validat automat și echipa a primit mai puțin de 3 bonusuri azi. Atunci fiecare participant primește +50% din XP-ul de bază al dificultății (sub Stamina), seiful primește monedele de bază, iar echipa XP-ul de bază. Exemplu, Medie: +12 XP fiecare, +10 monede în seif, +25 XP de echipă.</li>
+  <li><strong>Anulare:</strong> de către creator sau lider; recompensele deja primite rămân.</li>
+  <li><strong>Timp real:</strong> schimbările (quest actualizat, cerere de validare, membru intrat sau ieșit, nivel nou al echipei) apar la toți membrii fără reîncărcarea paginii.</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Participantul încearcă să-și valideze singur completarea → refuzat.</li>
+  <li>Trei participanți, toți validați de colegi la timp → bonusul se acordă o dată; o validare dublă trimisă simultan nu îl dublează.</li>
+  <li>Un participant validat automat după 48 h → quest-ul se încheie fără bonus de grup.</li>
+  <li>Al patrulea quest încheiat corect în aceeași zi → fără bonus de grup.</li>
+  <li>Doi membri deschid ecranul Echipă în două browsere; unul apasă „Terminat” → celălalt vede schimbarea fără reîncărcare.</li>
+</ul></div>
+
+<h3>A.10 Interfața: web, mobil, scena 3D și modul calm</h3>
+<ul>
+  <li><strong>Web:</strong> ecranele Misiuni (lista și formularul), Cronică (istoricul), Echipă și Profil. Bara de sus arată nivelul, XP-ul, HP-ul, monedele, Stamina rămasă și seria.</li>
+  <li><strong>Scena de luptă 3D (doar web):</strong> o temniță cu torțe, cu cavalerul și câte un schelet pentru fiecare activitate Restantă; una Grea apare ca Boss. Animațiile urmează evenimentele: finalizare → eroul atacă și scheletul misiunii cade; pierdere de HP → eroul e lovit; KO → eroul cade și se ridică; nivel nou → animația de nivel nou.</li>
+  <li><strong>Încărcare:</strong> lista de misiuni apare imediat; scena 3D se încarcă separat, după ea. Fără WebGL sau în modul calm se afișează portretul 2D al eroului, cu cele 4 stări după HP.</li>
+  <li><strong>Teme:</strong> întunecată (piatră, fier și aur) și deschisă (pergament), pe web și pe mobil.</li>
+  <li><strong>Mod calm:</strong> oprește efectele, sunetele și scena 3D; toate funcțiile rămân disponibile.</li>
+  <li><strong>Mobil (Android și iOS, Expo):</strong> misiuni, echipe, profil și cronică, cu aceleași reguli ca pe web; swipe la dreapta pe o misiune o face Completă, swipe la stânga o anulează sau o șterge (fiecare gest are și un buton echivalent); vibrații la evenimente. Fără scena 3D.</li>
+</ul>
+<div class="check"><strong>Cum verificăm</strong><ul>
+  <li>Cu WebGL dezactivat în browser → aplicația merge, cu portretul 2D în locul scenei.</li>
+  <li>Cu modul calm pornit, finalizarea unei misiuni → fără sunete și animații, dar recompensa apare.</li>
+  <li>Aceeași activitate finalizată pe telefon → apare Completă și pe web, cu aceleași valori.</li>
+</ul></div>
+</section>
+
+</body>
+</html>
