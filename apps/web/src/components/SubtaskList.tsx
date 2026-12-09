@@ -2,6 +2,7 @@ import { MAX_SUBTASKS, type Page, type TaskDto } from '@deadlinehero/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { api, ApiRequestError } from '../lib/api';
+import { useOnline } from '../lib/offline';
 import { activeTasksQuery } from '../lib/queries';
 
 /** Pașii unei misiuni: bifare, adăugare, ștergere (Versiunea 2). Nu aduc XP; doar arată progresul. */
@@ -11,7 +12,8 @@ export function SubtaskList({ task }: { task: TaskDto }) {
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const active = task.status === 'UPCOMING' || task.status === 'OVERDUE';
+  const online = useOnline();
+  const active = (task.status === 'UPCOMING' || task.status === 'OVERDUE') && online;
   const done = task.subtasks.filter((s) => s.done).length;
 
   async function run(action: () => Promise<TaskDto>) {
@@ -38,6 +40,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
   }
 
   if (task.subtasks.length === 0 && !active) return null;
+  // Offline, pașii se văd, dar nu se pot schimba până revine conexiunea.
 
   return (
     <div className="mt-3 space-y-1.5">

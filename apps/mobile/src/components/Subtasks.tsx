@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { api, ApiRequestError } from '../lib/api';
+import { useOnline } from '../lib/offline';
 import { ACTIVE_TASKS_KEY } from '../lib/queries';
 import { radius, space, TOUCH, useTheme } from '../lib/theme';
 import { Button, Field, FormError, Label } from './ui';
@@ -50,7 +51,8 @@ export function SubtaskChecklist({ task, editable = false }: { task: TaskDto; ed
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
-  const active = current.status === 'UPCOMING' || current.status === 'OVERDUE';
+  const online = useOnline();
+  const active = (current.status === 'UPCOMING' || current.status === 'OVERDUE') && online;
 
   async function run(action: () => Promise<TaskDto>) {
     setBusy(true);

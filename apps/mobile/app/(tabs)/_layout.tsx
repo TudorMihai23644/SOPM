@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
-import { Text, type ColorValue } from 'react-native';
+import { Text, View, type ColorValue } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { api } from '../../src/lib/api';
+import { OfflineBanner } from '../../src/lib/offline';
 import { ACTIVE_TASKS_KEY } from '../../src/lib/queries';
 import { syncReminders, useReminderPrefs } from '../../src/lib/reminders';
 import { useAuth } from '../../src/lib/auth';
@@ -57,20 +58,23 @@ export default function TabsLayout() {
   useShopTheme();
   useReminderSync();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.gold,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.panel, borderTopColor: colors.line, borderTopWidth: 2, minHeight: 60 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: 'Misiuni', tabBarIcon: icon('⚔') }} />
-      <Tabs.Screen name="team" options={{ title: 'Echipa', tabBarIcon: icon('⛨') }} />
-      <Tabs.Screen name="shop" options={{ title: 'Magazin', tabBarIcon: icon('◈') }} />
-      <Tabs.Screen name="history" options={{ title: 'Istoric', tabBarIcon: icon('📜') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('☰') }} />
-    </Tabs>
+    <View style={{ flex: 1 }}>
+      <OfflineBanner />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: colors.gold,
+          tabBarInactiveTintColor: colors.muted,
+          tabBarStyle: { backgroundColor: colors.panel, borderTopColor: colors.line, borderTopWidth: 2, minHeight: 60 },
+          tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        }}
+      >
+        <Tabs.Screen name="index" options={{ title: 'Misiuni', tabBarIcon: icon('⚔') }} />
+        <Tabs.Screen name="team" options={{ title: 'Echipa', tabBarIcon: icon('⛨') }} />
+        <Tabs.Screen name="shop" options={{ title: 'Magazin', tabBarIcon: icon('◈') }} />
+        <Tabs.Screen name="history" options={{ title: 'Istoric', tabBarIcon: icon('📜') }} />
+        <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('☰') }} />
+      </Tabs>
+    </View>
   );
 }

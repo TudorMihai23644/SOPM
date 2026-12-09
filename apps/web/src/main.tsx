@@ -1,19 +1,22 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './lib/auth';
 import { FxProvider } from './lib/fx';
+import { CACHE_MAX_AGE, persistOptions } from './lib/offline';
 import './index.css';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
+  // gcTime acoperă durata cache-ului salvat, ca datele să rămână disponibile offline.
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, gcTime: CACHE_MAX_AGE } },
 });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <BrowserRouter>
         <FxProvider>
           <AuthProvider>
@@ -21,6 +24,6 @@ createRoot(document.getElementById('root')!).render(
           </AuthProvider>
         </FxProvider>
       </BrowserRouter>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   </StrictMode>,
 );

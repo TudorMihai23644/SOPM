@@ -1,7 +1,8 @@
 import type { LoginInput, MeDto, RegisterInput } from '@deadlinehero/shared';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api } from './api';
+import { api, ApiRequestError } from './api';
+import { clearOfflineCache } from './offline';
 
 type AuthState = { status: 'loading' } | { status: 'anonymous' } | { status: 'authenticated'; user: MeDto };
 
@@ -17,18 +18,26 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading' });
   const queryClient = useQueryClient();
+  const restoring = useIsRestoring();
 
   // La deschiderea aplicației, sesiunea se reia din cookie-ul de refresh, dacă există.
+  // Fără rețea, dar cu date salvate, aplicația pornește offline cu ultimul profil cunoscut.
   useEffect(() => {
+    if (restoring) return;
     let cancelled = false;
     api
       .refresh()
       .then(({ user }) => !cancelled && setState({ status: 'authenticated', user }))
-      .catch(() => !cancelled && setState({ status: 'anonymous' }));
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const cached = queryClient.getQueryData<MeDto>(['me']);
+        const offline = error instanceof ApiRequestError && error.status === 0;
+        setState(offline && cached ? { status: 'authenticated', user: cached } : { status: 'anonymous' });
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [restoring, queryClient]);
 
   const onSession = useCallback(
     (user: MeDto) => {
@@ -46,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: async () => {
         await api.logout().catch(() => undefined);
         queryClient.clear();
+        clearOfflineCache();
         setState({ status: 'anonymous' });
       },
     }),

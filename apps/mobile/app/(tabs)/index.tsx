@@ -8,6 +8,7 @@ import { TaskRow, type TaskRowActions } from '../../src/components/TaskRow';
 import { Button, Empty, FormError, Label, Loading, Screen, Title } from '../../src/components/ui';
 import { UndoToast, type UndoState } from '../../src/components/UndoToast';
 import { api, ApiRequestError } from '../../src/lib/api';
+import { useOnline } from '../../src/lib/offline';
 import { useAuth } from '../../src/lib/auth';
 import { ACTIVE_TASKS_KEY, refreshTaskData } from '../../src/lib/queries';
 import { space, TOUCH, useTheme } from '../../src/lib/theme';
@@ -113,6 +114,7 @@ export default function QuestLogScreen() {
   const completed = (closed.data?.items ?? []).filter((t) => t.status === 'COMPLETED');
   const cancelled = (closed.data?.items ?? []).filter((t) => t.status === 'CANCELLED');
   const haptics = !settings.calm;
+  const online = useOnline();
   const row = (task: TaskDto) => <TaskRow key={task.id} task={task} actions={actions} haptics={haptics} />;
 
   return (
@@ -123,8 +125,14 @@ export default function QuestLogScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
           <Title>Tabla de misiuni</Title>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button title="⏱ Focus" variant="secondary" onPress={() => router.push('/focus')} accessibilityLabel="Mod Focus" />
-            <Button title="+ Nouă" onPress={() => router.push('/task')} accessibilityLabel="Misiune nouă" />
+            <Button
+              title="⏱ Focus"
+              variant="secondary"
+              disabled={!online}
+              onPress={() => router.push('/focus')}
+              accessibilityLabel="Mod Focus"
+            />
+            <Button title="+ Nouă" disabled={!online} onPress={() => router.push('/task')} accessibilityLabel="Misiune nouă" />
           </View>
         </View>
 

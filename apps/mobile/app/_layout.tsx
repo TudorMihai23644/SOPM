@@ -1,4 +1,5 @@
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -8,9 +9,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
+import { CACHE_MAX_AGE, persistOptions } from '../src/lib/offline';
 import { ThemeProvider, useTheme } from '../src/lib/theme';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+// gcTime acoperă durata cache-ului salvat, ca datele să rămână disponibile offline.
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, gcTime: CACHE_MAX_AGE } } });
 
 // Datele se reîmprospătează când aplicația revine în prim-plan.
 AppState.addEventListener('change', (status) => focusManager.setFocused(status === 'active'));
@@ -64,13 +67,13 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <ThemeProvider>
             <AuthProvider>
               <RootStack />
             </AuthProvider>
           </ThemeProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

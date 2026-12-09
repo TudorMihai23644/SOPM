@@ -2,6 +2,7 @@ import type { MeDto } from '@deadlinehero/shared';
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './lib/auth';
+import { OfflineBanner } from './lib/offline';
 import { ShopThemeSync } from './lib/shop-theme';
 import { AchievementWatcher } from './components/Achievements';
 import { HistoryPage } from './pages/HistoryPage';
@@ -40,6 +41,7 @@ export function App() {
     <>
     <ShopThemeSync />
     <AchievementWatcher />
+    <OfflineBanner />
     <Routes>
       <Route path="/" element={<Protected>{(user) => <HomePage initialUser={user} />}</Protected>} />
       <Route path="/istoric" element={<Protected>{() => <HistoryPage />}</Protected>} />

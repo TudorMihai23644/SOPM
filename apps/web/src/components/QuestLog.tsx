@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiRequestError } from '../lib/api';
 import { useFx } from '../lib/fx';
+import { useOnline } from '../lib/offline';
 import { markSilentUpdate } from '../lib/player';
 import { activeTasksQuery } from '../lib/queries';
 import { emitScene } from '../scene/events';
@@ -91,11 +92,12 @@ export function QuestLog() {
   const completed = (closed.data?.items ?? []).filter((t) => t.status === 'COMPLETED');
   const cancelled = (closed.data?.items ?? []).filter((t) => t.status === 'CANCELLED');
 
+  const online = useOnline();
   const card = (task: TaskDto) => (
     <TaskCard
       key={task.id}
       task={task}
-      busy={action.isPending && action.variables?.task.id === task.id}
+      busy={!online || (action.isPending && action.variables?.task.id === task.id)}
       onComplete={() => action.mutate({ kind: 'complete', task })}
       onCancel={() => action.mutate({ kind: 'cancel', task })}
       onEdit={() => setDialog({ kind: 'edit', task })}
@@ -109,7 +111,9 @@ export function QuestLog() {
         <h2 id="quests-title" className="glow-gold font-display text-2xl font-bold text-gold">
           Tabla de misiuni
         </h2>
-        <Button onClick={() => setDialog({ kind: 'create' })}>+ Misiune nouă</Button>
+        <Button onClick={() => setDialog({ kind: 'create' })} disabled={!online}>
+          + Misiune nouă
+        </Button>
       </div>
 
       {error && (

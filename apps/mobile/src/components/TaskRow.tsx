@@ -5,6 +5,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import Swipeable, { SwipeDirection, type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { formatDateTime, formatRemaining } from '../lib/time';
 import { font, radius, space, TOUCH, useTheme, type Palette } from '../lib/theme';
+import { useOnline } from '../lib/offline';
 import { SubtaskChecklist } from './Subtasks';
 import { Badge, Button } from './ui';
 
@@ -40,6 +41,7 @@ function Remaining({ deadline }: { deadline: string }) {
  * Anulează / Șterge. Fiecare gest are și un buton echivalent (apăsare pe rând), pentru accesibilitate.
  */
 export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: TaskRowActions; haptics: boolean }) {
+  const online = useOnline();
   const { colors } = useTheme();
   const swipe = useRef<SwipeableMethods>(null);
   const [expanded, setExpanded] = useState(false);
@@ -96,7 +98,7 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
       leftThreshold={90}
       rightThreshold={40}
       overshootLeft={false}
-      enabled={task.status !== 'CANCELLED'}
+      enabled={task.status !== 'CANCELLED' && online}
       renderLeftActions={active ? leftActions : undefined}
       renderRightActions={rightActions}
       onSwipeableWillOpen={(direction) => {
@@ -156,12 +158,14 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
           <View style={{ gap: space.sm }}>
             {task.description ? <Text style={{ color: colors.ink, fontSize: 15 }}>{task.description}</Text> : null}
             <SubtaskChecklist task={task} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {active && <Button title="✓ Completă" onPress={complete} />}
-              {task.status === 'UPCOMING' && <Button title="Editează" variant="secondary" onPress={() => actions.edit(task)} />}
-              {active && <Button title="Anulează" variant="secondary" onPress={() => actions.cancel(task)} />}
-              <Button title="Șterge" variant="ghost" onPress={confirmDelete} />
-            </View>
+            {online && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {active && <Button title="✓ Completă" onPress={complete} />}
+                {task.status === 'UPCOMING' && <Button title="Editează" variant="secondary" onPress={() => actions.edit(task)} />}
+                {active && <Button title="Anulează" variant="secondary" onPress={() => actions.cancel(task)} />}
+                <Button title="Șterge" variant="ghost" onPress={confirmDelete} />
+              </View>
+            )}
           </View>
         )}
       </Pressable>
