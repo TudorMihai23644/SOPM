@@ -8,6 +8,8 @@ import type {
   MyTeamResponse,
   QuestDto,
   ResetPasswordInput,
+  ShopActionResponse,
+  ShopDto,
   TeamDto,
   UpdateProfileInput,
   HistoryEntryDto,
@@ -165,4 +167,14 @@ export const api = {
 
   history: (cursor?: string) =>
     authed<Page<HistoryEntryDto>>(`/history?limit=50${cursor ? `&cursor=${cursor}` : ''}`),
+
+  shop: {
+    get: () => authed<ShopDto>('/shop'),
+    /** Cheia de idempotență oprește dublul click: aceeași cheie nu cumpără de două ori. */
+    purchase: (itemId: string, key: string) =>
+      authed<ShopActionResponse>('/shop/purchase', { method: 'POST', body: JSON.stringify({ itemId }), headers: { 'Idempotency-Key': key } }),
+    equip: (itemId: string) => authed<ShopActionResponse>(`/shop/items/${itemId}/equip`, { method: 'POST' }),
+    unequip: (itemId: string) => authed<ShopActionResponse>(`/shop/items/${itemId}/unequip`, { method: 'POST' }),
+    usePotion: () => authed<ShopActionResponse>('/shop/potion/use', { method: 'POST' }),
+  },
 };

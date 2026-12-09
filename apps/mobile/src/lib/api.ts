@@ -13,6 +13,8 @@ import {
   type Page,
   type QuestDto,
   type RegisterInput,
+  type ShopActionResponse,
+  type ShopDto,
   type TaskActionResponse,
   type TaskDto,
   type TaskStatus,
@@ -184,6 +186,16 @@ export const api = {
     reject: (id: string, userId: string, reason: string) =>
       authed<QuestDto>(`/quests/${id}/participants/${userId}/reject`, post({ reason })),
     excuse: (id: string, userId: string) => authed<QuestDto>(`/quests/${id}/participants/${userId}/excuse`, post()),
+  },
+
+  shop: {
+    get: () => authed<ShopDto>('/shop'),
+    /** Cheia de idempotență: o apăsare dublă nu cumpără de două ori. */
+    purchase: (itemId: string, key: string) =>
+      authed<ShopActionResponse>('/shop/purchase', { ...post({ itemId }), headers: { 'Idempotency-Key': key } }),
+    equip: (itemId: string) => authed<ShopActionResponse>(`/shop/items/${itemId}/equip`, post()),
+    unequip: (itemId: string) => authed<ShopActionResponse>(`/shop/items/${itemId}/unequip`, post()),
+    usePotion: () => authed<ShopActionResponse>('/shop/potion/use', post()),
   },
 };
 

@@ -5,10 +5,12 @@ import {
   capByStamina,
   completionReward,
   DEFAULT_GAME_CONFIG,
+  freezesNeeded,
   gameDayOf,
   levelChange,
   levelForTotalXp,
   nextStreak,
+  STREAK_FREEZE_ID,
   type RewardDto,
 } from '@deadlinehero/shared';
 
@@ -38,6 +40,8 @@ export interface PersonalRewardInput {
 }
 
 const dayKey = (day: string) => new Date(`${day}T00:00:00Z`);
+const addDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Aplică regulile jocului în baza de date. Fiecare modificare de XP, monede sau HP
@@ -89,8 +93,9 @@ export class GameService {
     reason: string,
     now: Date,
   ): Promise<RewardDto> {
-    const user = await this.lockUser(tx, userId);
-    const today = gameDayOf(now, user.timezone, config.gameDayStartHour);
+    const today = gameDayOf(now, (await this.lockUser(tx, userId)).timezone, config.gameDayStartHour);
+    // Zilele ratate acoperite de Streak Freeze se consumă înainte de calculul seriei.
+    const user = await this.bridgeStreak(tx, userId, today);
 
     // Seria se numără doar pentru finalizări la timp care aduc XP; COMBO-ul folosește seria cu ziua de azi.
     const prospectiveStreak = input.late ? user.streakDays : nextStreak(user.streakDays, user.lastStreakDay, today);
@@ -236,6 +241,38 @@ export class GameService {
     await this.writeLedger(tx, userId, [{ kind: 'HP', delta: gain, reason: 'CLEAN_DAY', ...ref }]);
     await tx.user.update({ where: { id: userId }, data: { hp: { increment: gain } } });
     return gain;
+  }
+
+  /**
+   * Streak Freeze: dacă între ultima zi din serie și azi lipsesc zile de joc și utilizatorul are
+   * destule Streak Freeze, consumă câte unul per zi ratată și leagă seria de ieri. Idempotent:
+   * după legare nu mai lipsește nicio zi. Întoarce utilizatorul (actualizat), cu rândul blocat.
+   */
+  async bridgeStreak(tx: Tx, userId: string, today: string): Promise<User> {
+    const user = await this.lockUser(tx, userId);
+    const stock = await tx.inventoryItem.findUnique({ where: { userId_itemId: { userId, itemId: STREAK_FREEZE_ID } } });
+    const needed = freezesNeeded(user.streakDays, user.lastStreakDay, today, stock?.quantity ?? 0);
+    if (!needed || !user.lastStreakDay) return user;
+
+    const missedDays = Array.from({ length: needed }, (_, i) => addDays(user.lastStreakDay as string, i + 1));
+    await tx.inventoryItem.update({
+      where: { userId_itemId: { userId, itemId: STREAK_FREEZE_ID } },
+      data: { quantity: { decrement: needed } },
+    });
+    await tx.itemUse.createMany({ data: missedDays.map((gameDay) => ({ userId, itemId: STREAK_FREEZE_ID, gameDay })) });
+    return tx.user.update({ where: { id: userId }, data: { lastStreakDay: missedDays[missedDays.length - 1] } });
+  }
+
+  /** Scade monede pentru o cumpărare, cu rândul din registru; cheia unică oprește dublarea. */
+  async spendCoins(tx: Tx, userId: string, amount: number, reason: string, ref: LedgerRef): Promise<void> {
+    await this.writeLedger(tx, userId, [{ kind: 'COINS', delta: -amount, reason, ...ref }]);
+    await tx.user.update({ where: { id: userId }, data: { coins: { decrement: amount } } });
+  }
+
+  /** Adaugă HP (poțiune), cu rândul din registru. */
+  async healHp(tx: Tx, userId: string, amount: number, reason: string, ref: LedgerRef): Promise<void> {
+    await this.writeLedger(tx, userId, [{ kind: 'HP', delta: amount, reason, ...ref }]);
+    await tx.user.update({ where: { id: userId }, data: { hp: { increment: amount } } });
   }
 
   private async addStamina(tx: Tx, userId: string, day: string, xp: number): Promise<void> {

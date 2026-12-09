@@ -1,4 +1,5 @@
 import type { Difficulty } from './config';
+import type { Equipped } from './shop';
 
 export const TASK_STATUSES = ['UPCOMING', 'COMPLETED', 'CANCELLED', 'OVERDUE'] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
@@ -39,6 +40,11 @@ export interface MeDto {
   staminaMax: number;
   /** Echipa din care face parte, dacă există. */
   teamId: string | null;
+  /** Obiectele din magazin echipate (temă, insignă, haine). */
+  equipped: Equipped;
+  /** Streak Freeze și poțiuni de viață din inventar. */
+  streakFreezes: number;
+  hpPotions: number;
   createdAt: string;
 }
 

@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { THEME_PALETTES } from '@deadlinehero/shared';
 import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 /**
@@ -63,6 +64,8 @@ interface ThemeContextValue {
   /** Animații oprite: mod calm sau „reduce motion” din sistem. */
   reduceMotion: boolean;
   setSettings: (next: Partial<Settings>) => void;
+  /** Tema cumpărată din magazin (sau null), aplicată peste paleta de bază. */
+  setShopTheme: (themeId: string | null) => void;
 }
 
 const STORAGE_KEY = 'deadlinehero.settings';
@@ -72,6 +75,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [settings, setSettingsState] = useState<Settings>({ theme: 'system', calm: false });
   const [systemReduceMotion, setSystemReduceMotion] = useState(false);
+  const [shopTheme, setShopTheme] = useState<string | null>(null);
 
   useEffect(() => {
     SecureStore.getItemAsync(STORAGE_KEY)
@@ -92,14 +96,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ThemeContextValue>(() => {
     const name: ThemeName = settings.theme === 'system' ? (system === 'light' ? 'light' : 'dark') : settings.theme;
+    const base = name === 'light' ? light : dark;
+    const shop = shopTheme ? THEME_PALETTES[shopTheme]?.[name] : undefined;
     return {
-      colors: name === 'light' ? light : dark,
+      colors: shop ? { ...base, ...shop } : base,
       name,
       settings,
       reduceMotion: settings.calm || systemReduceMotion,
       setSettings,
+      setShopTheme,
     };
-  }, [settings, system, systemReduceMotion, setSettings]);
+  }, [settings, system, systemReduceMotion, setSettings, shopTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

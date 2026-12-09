@@ -1,11 +1,17 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { User } from '@prisma/client';
+import type { InventoryItem, User } from '@prisma/client';
 import {
   comboMultiplier,
   currentStreak,
   DEFAULT_GAME_CONFIG,
+  EMPTY_EQUIPPED,
+  freezesNeeded,
   gameDayOf,
+  HP_POTION_ID,
   levelProgress,
+  STREAK_FREEZE_ID,
+  type EquipSlot,
+  type Equipped,
   type MeDto,
 } from '@deadlinehero/shared';
 import type { Prisma } from '@prisma/client';
@@ -15,10 +21,21 @@ import { PrismaService } from '../prisma/prisma.service';
 
 const config = DEFAULT_GAME_CONFIG;
 
-export function toMeDto(user: User, now: Date, staminaUsed: number, teamId: string | null = null): MeDto {
+export function toMeDto(
+  user: User,
+  now: Date,
+  staminaUsed: number,
+  teamId: string | null = null,
+  inventory: Pick<InventoryItem, 'itemId' | 'quantity' | 'equippedIn'>[] = [],
+): MeDto {
+  const equipped: Equipped = { ...EMPTY_EQUIPPED };
+  for (const row of inventory) if (row.equippedIn) equipped[row.equippedIn as EquipSlot] = row.itemId;
+  const quantity = (itemId: string) => inventory.find((row) => row.itemId === itemId)?.quantity ?? 0;
   const progress = levelProgress(user.xpTotal);
   const today = gameDayOf(now, user.timezone, config.gameDayStartHour);
-  const streakDays = currentStreak(user.streakDays, user.lastStreakDay, today);
+  // Zilele ratate pe care un Streak Freeze le va acoperi (la rollover sau la următoarea finalizare) nu rup seria afișată.
+  const covered = (freezesNeeded(user.streakDays, user.lastStreakDay, today, quantity(STREAK_FREEZE_ID)) ?? 0) > 0;
+  const streakDays = covered ? user.streakDays : currentStreak(user.streakDays, user.lastStreakDay, today);
   // COMBO-ul pentru următoarea finalizare: azi numără deja dacă seria a fost prelungită azi.
   const nextStreakDays = user.lastStreakDay === today ? streakDays : streakDays + 1;
   return {
@@ -38,6 +55,9 @@ export function toMeDto(user: User, now: Date, staminaUsed: number, teamId: stri
     staminaUsed,
     staminaMax: config.staminaDailyXp,
     teamId,
+    equipped,
+    streakFreezes: quantity(STREAK_FREEZE_ID),
+    hpPotions: quantity(HP_POTION_ID),
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -50,13 +70,16 @@ export class UsersService {
   ) {}
 
   async getMe(userId: string, client: PrismaService | Prisma.TransactionClient = this.prisma): Promise<MeDto> {
-    const user = await client.user.findUnique({ where: { id: userId }, include: { membership: { select: { teamId: true } } } });
+    const user = await client.user.findUnique({
+      where: { id: userId },
+      include: { membership: { select: { teamId: true } }, inventory: true },
+    });
     if (!user) throw new AppError(HttpStatus.UNAUTHORIZED, 'INVALID_SESSION', 'Contul nu mai există');
     const now = this.clock.now();
     const today = gameDayOf(now, user.timezone, config.gameDayStartHour);
     const stamina = await client.dailyStamina.findUnique({
       where: { userId_gameDay: { userId, gameDay: new Date(`${today}T00:00:00Z`) } },
     });
-    return toMeDto(user, now, stamina?.xpAwarded ?? 0, user.membership?.teamId ?? null);
+    return toMeDto(user, now, stamina?.xpAwarded ?? 0, user.membership?.teamId ?? null, user.inventory);
   }
 }

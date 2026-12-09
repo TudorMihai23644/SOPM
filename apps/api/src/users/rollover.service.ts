@@ -60,6 +60,8 @@ export class RolloverService {
         }
       }
     }
+    // Ziua încheiată fără misiune la timp: un Streak Freeze din inventar păstrează seria.
+    await this.prisma.$transaction((tx) => this.game.bridgeStreak(tx, user.id, today));
     // Actualizare condiționată: două rulări simultane nu deschid ziua de două ori.
     await this.prisma.user.updateMany({ where: { id: user.id, lastRolloverDay: last }, data: { lastRolloverDay: today } });
     return rewarded;

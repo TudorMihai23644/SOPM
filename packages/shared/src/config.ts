@@ -38,6 +38,9 @@ export interface GameConfig {
   groupBonusesPerTeamPerDay: number;
   validatorRewardXp: number;
   validatorRewardsPerDay: number;
+  /** HP adus de o poțiune din magazin (Versiunea 2). */
+  hpPotionHp: number;
+  hpPotionsPerDay: number;
 }
 
 export const DEFAULT_GAME_CONFIG: GameConfig = {
@@ -70,4 +73,6 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   groupBonusesPerTeamPerDay: 3,
   validatorRewardXp: 5,
   validatorRewardsPerDay: 3,
+  hpPotionHp: 25,
+  hpPotionsPerDay: 2,
 };

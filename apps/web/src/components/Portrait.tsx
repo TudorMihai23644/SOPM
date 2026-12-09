@@ -1,3 +1,4 @@
+import { shopItem, type Equipped } from '@deadlinehero/shared';
 import { useId } from 'react';
 
 /** Ilustrații vectoriale pentru erou și monștri (fără pixel art). */
@@ -19,25 +20,40 @@ const MOOD: Record<HeroMood, { label: string; caption: string; eyes: string; glo
   fallen: { label: 'Cavalerul tău a căzut', caption: 'Căzut', eyes: '#d0323b', glow: 0 },
 };
 
-export function HeroPortrait({ mood, size = 96 }: { mood: HeroMood; size?: number }) {
+const BACKGROUNDS: Record<string, [string, string]> = {
+  'bg-moon': ['#6e1a1e', '#120405'],
+  'bg-castle': ['#1d2a44', '#05070d'],
+};
+
+/** Portretul eroului, cu obiectele echipate din magazin (cap, corp, accesoriu, fundal). */
+export function HeroPortrait({ mood, size = 96, equipped }: { mood: HeroMood; size?: number; equipped?: Partial<Equipped> }) {
   const id = useId();
   const m = MOOD[mood];
   const fallen = mood === 'fallen';
   const wounded = mood === 'wounded' || fallen;
+  const [bgInner, bgOuter] = BACKGROUNDS[equipped?.background ?? ''] ?? ['#3a2c1f', '#0b0907'];
+  const gold = equipped?.body === 'body-gold';
+  const horns = equipped?.head === 'head-horns';
+  const worn = [equipped?.head, equipped?.body, equipped?.accessory, equipped?.background]
+    .map((itemId) => (itemId ? shopItem(itemId)?.name : null))
+    .filter(Boolean);
 
   return (
     <figure className="flex flex-col items-center gap-1">
-      <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label={m.label}>
+      <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label={worn.length ? `${m.label}, cu ${worn.join(', ')}` : m.label}>
         <defs>
           <radialGradient id={`${id}-bg`} cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stopColor="#3a2c1f" />
-            <stop offset="100%" stopColor="#0b0907" />
+            <stop offset="0%" stopColor={bgInner} />
+            <stop offset="100%" stopColor={bgOuter} />
           </radialGradient>
           <linearGradient id={`${id}-steel`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#e4e6ea" />
-            <stop offset="45%" stopColor="#9aa1ad" />
-            <stop offset="100%" stopColor="#3f444c" />
+            <stop offset="0%" stopColor={gold ? '#fbe3a1' : '#e4e6ea'} />
+            <stop offset="45%" stopColor={gold ? '#d9ab4a' : '#9aa1ad'} />
+            <stop offset="100%" stopColor={gold ? '#6e4a10' : '#3f444c'} />
           </linearGradient>
+          <clipPath id={`${id}-clip`}>
+            <circle cx="32" cy="32" r="30" />
+          </clipPath>
           <linearGradient id={`${id}-plume`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#e5525a" />
             <stop offset="100%" stopColor="#6e141a" />
@@ -50,9 +66,35 @@ export function HeroPortrait({ mood, size = 96 }: { mood: HeroMood; size?: numbe
         <circle cx="32" cy="32" r="31" fill={`url(#${id}-bg)`} stroke="#d9ab4a" strokeWidth="1.5" />
         <circle cx="32" cy="32" r="28" fill="none" stroke="#4a3a28" strokeWidth="1" />
 
+        {/* fundalul cumpărat */}
+        <g clipPath={`url(#${id}-clip)`}>
+          {equipped?.background === 'bg-moon' && <circle cx="47" cy="15" r="7" fill="#f3d2b0" opacity="0.85" />}
+          {equipped?.background === 'bg-castle' && (
+            <g fill="#0a0f1c" opacity="0.95">
+              <path d="M2 62V44h4v-3h3v3h3v-6h3v-3h3v3h3v24z" />
+              <path d="M62 62V46h-4v-3h-3v3h-3v-8h-3v-3h-3v3h-2v24z" />
+              <circle cx="14" cy="12" r="0.8" fill="#cfd8ea" />
+              <circle cx="50" cy="9" r="0.6" fill="#cfd8ea" />
+              <circle cx="40" cy="16" r="0.5" fill="#cfd8ea" />
+            </g>
+          )}
+          {/* mantia, sub coif */}
+          {equipped?.body === 'body-cape' && (
+            <path d="M6 64c2-12 10-17 26-14 16-3 24 2 26 14z" fill="#5b1a6b" stroke="#d9ab4a" strokeWidth="0.8" />
+          )}
+          {gold && <path d="M8 64c3-10 11-14 24-12 13-2 21 2 24 12z" fill={`url(#${id}-steel)`} stroke="#1e1b17" strokeWidth="0.8" />}
+        </g>
+
         <g transform={fallen ? 'rotate(-14 32 40) translate(0 3)' : undefined} opacity={fallen ? 0.75 : 1}>
-          {/* pana */}
-          <path d="M32 7c7 1 12 6 11 13-3-4-7-6-11-6z" fill={`url(#${id}-plume)`} />
+          {/* pana sau coarnele */}
+          {horns ? (
+            <g fill="#1e1712" stroke="#d0323b" strokeWidth="0.7">
+              <path d="M19 22C11 17 10 9 14 4c1 7 5 11 10 13z" />
+              <path d="M45 22c8-5 9-13 5-18-1 7-5 11-10 13z" />
+            </g>
+          ) : (
+            <path d="M32 7c7 1 12 6 11 13-3-4-7-6-11-6z" fill={`url(#${id}-plume)`} />
+          )}
           {/* coiful */}
           <path
             d="M16 31c0-11 7-18 16-18s16 7 16 18v12c0 6-6 11-16 13-10-2-16-7-16-13z"
@@ -91,7 +133,38 @@ export function HeroPortrait({ mood, size = 96 }: { mood: HeroMood; size?: numbe
             </g>
           )}
           {fallen && <path d="M18 22l6 4-2 4 5 3" stroke="#d0323b" strokeWidth="1" fill="none" />}
+          {/* cununa de lauri */}
+          {equipped?.head === 'head-laurel' && (
+            <g fill="#7fae45" stroke="#3e6115" strokeWidth="0.4">
+              {[
+                [17, 24, -60],
+                [19, 19, -40],
+                [23, 15, -20],
+                [41, 15, 20],
+                [45, 19, 40],
+                [47, 24, 60],
+              ].map(([x, y, r]) => (
+                <ellipse key={`${x}`} cx={x} cy={y} rx="3.2" ry="1.5" transform={`rotate(${r} ${x} ${y})`} />
+              ))}
+              <circle cx="32" cy="13" r="1.6" fill="#d9ab4a" stroke="none" />
+            </g>
+          )}
         </g>
+
+        {/* accesoriul, în față */}
+        {equipped?.accessory === 'acc-shield' && (
+          <g>
+            <path d="M45 43h13v7c0 6-6.5 9-6.5 9S45 56 45 50z" fill="#2b3a5c" stroke="#d9ab4a" strokeWidth="1" />
+            <path d="M51.5 46v9M48 50h7" stroke="#8cc7f0" strokeWidth="1" />
+          </g>
+        )}
+        {equipped?.accessory === 'acc-sword' && (
+          <g strokeLinecap="round">
+            <path d="M8 59l11-17" stroke="#ff8a2a" strokeWidth="2.6" />
+            <path d="M8 59l11-17" stroke="#ffd27a" strokeWidth="1" />
+            <path d="M6 53l7 4" stroke="#d9ab4a" strokeWidth="1.6" />
+          </g>
+        )}
       </svg>
       <figcaption className={`font-display text-xs font-bold tracking-wider uppercase ${fallen ? 'text-blood' : 'text-muted'}`}>
         {m.caption}

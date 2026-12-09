@@ -23,6 +23,9 @@ function Nav() {
       <NavLink to="/echipa" className={linkClass}>
         Echipă
       </NavLink>
+      <NavLink to="/magazin" className={linkClass}>
+        Magazin
+      </NavLink>
       <NavLink to="/istoric" className={linkClass}>
         Cronică
       </NavLink>

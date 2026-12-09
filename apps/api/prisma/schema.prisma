@@ -58,8 +58,41 @@ model User {
   questsCreated Quest[]              @relation("QuestCreator")
   participation QuestParticipant[]   @relation("QuestParticipant")
   validations   QuestParticipant[]   @relation("QuestValidator")
+  inventory     InventoryItem[]
+  itemUses      ItemUse[]
 
   @@map("users")
+}
+
+/// Inventarul (Versiunea 2): obiectele cumpărate din magazin. Catalogul stă în packages/shared.
+model InventoryItem {
+  userId     String   @map("user_id") @db.Uuid
+  itemId     String   @map("item_id") @db.VarChar(40)
+  quantity   Int      @default(1)
+  /// Slotul în care e echipat obiectul; null = neechipat. Unic per utilizator și slot.
+  equippedIn String?  @map("equipped_in") @db.VarChar(20)
+  acquiredAt DateTime @default(now()) @map("acquired_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
+  @@unique([userId, equippedIn])
+  @@map("inventory")
+}
+
+/// Folosirea unui obiect util: poțiune (limită zilnică) sau Streak Freeze (ziua protejată).
+model ItemUse {
+  id      String   @id @default(uuid()) @db.Uuid
+  userId  String   @map("user_id") @db.Uuid
+  itemId  String   @map("item_id") @db.VarChar(40)
+  /// Ziua de joc (AAAA-LL-ZZ) în care s-a folosit sau pe care a protejat-o.
+  gameDay String   @map("game_day") @db.VarChar(10)
+  usedAt  DateTime @default(now()) @map("used_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, itemId, gameDay])
+  @@map("item_uses")
 }
 
 model Task {

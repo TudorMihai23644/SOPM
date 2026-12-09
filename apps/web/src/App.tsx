@@ -2,12 +2,14 @@ import type { MeDto } from '@deadlinehero/shared';
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './lib/auth';
+import { ShopThemeSync } from './lib/shop-theme';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordResetPages';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ShopPage } from './pages/ShopPage';
 import { TeamPage } from './pages/TeamPage';
 
 function Loading() {
@@ -34,10 +36,13 @@ function Protected({ children }: { children: (user: MeDto) => ReactNode }) {
 
 export function App() {
   return (
+    <>
+    <ShopThemeSync />
     <Routes>
       <Route path="/" element={<Protected>{(user) => <HomePage initialUser={user} />}</Protected>} />
       <Route path="/istoric" element={<Protected>{() => <HistoryPage />}</Protected>} />
       <Route path="/echipa" element={<Protected>{(user) => <TeamPage initialUser={user} />}</Protected>} />
+      <Route path="/magazin" element={<Protected>{(user) => <ShopPage initialUser={user} />}</Protected>} />
       <Route path="/profil" element={<Protected>{(user) => <ProfilePage initialUser={user} />}</Protected>} />
       <Route path="/parola-uitata" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
       <Route path="/resetare-parola" element={<ResetPasswordPage />} />
@@ -45,5 +50,6 @@ export function App() {
       <Route path="/inregistrare" element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

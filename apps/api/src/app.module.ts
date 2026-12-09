@@ -7,6 +7,7 @@ import { ConfigModule } from './config/config.module';
 import { GameModule } from './game/game.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
+import { ShopModule } from './shop/shop.module';
 import { TasksModule } from './tasks/tasks.module';
 import { TeamsModule } from './teams/teams.module';
 import { MeModule } from './users/me.module';
@@ -26,6 +27,7 @@ const scheduler = process.env.NODE_ENV === 'test' ? [] : [ScheduleModule.forRoot
     MeModule,
     TasksModule,
     TeamsModule,
+    ShopModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

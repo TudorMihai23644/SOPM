@@ -70,7 +70,7 @@ export class ProfileService {
         createdAt: true,
       },
     });
-    const [tasks, history, ledger, stamina, membership, participation] = await Promise.all([
+    const [tasks, history, ledger, stamina, membership, participation, inventory, itemUses] = await Promise.all([
       this.prisma.task.findMany({ where: { ownerId: userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.historyLog.findMany({ where: { userId }, orderBy: [{ at: 'asc' }, { seq: 'asc' }] }),
       this.prisma.rewardLedger.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
@@ -83,6 +83,8 @@ export class ProfileService {
         where: { userId },
         include: { quest: { select: { id: true, title: true, deadlineAt: true, difficulty: true, status: true } } },
       }),
+      this.prisma.inventoryItem.findMany({ where: { userId }, orderBy: { acquiredAt: 'asc' } }),
+      this.prisma.itemUse.findMany({ where: { userId }, orderBy: { usedAt: 'asc' } }),
     ]);
 
     return {
@@ -95,6 +97,8 @@ export class ProfileService {
       dailyStamina: stamina.map((s) => ({ gameDay: s.gameDay.toISOString().slice(0, 10), xpAwarded: s.xpAwarded })),
       team: membership ? { ...membership.team, role: membership.role, joinedAt: membership.joinedAt } : null,
       questParticipation: participation,
+      inventory,
+      itemUses,
     };
   }
 }

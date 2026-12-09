@@ -1,4 +1,4 @@
-import type { MeDto } from '@deadlinehero/shared';
+import { shopItem, type MeDto } from '@deadlinehero/shared';
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFx } from '../lib/fx';
@@ -18,6 +18,7 @@ const HeroScene = lazy(() => import('../scene/HeroScene'));
  */
 export function Hud({ me }: { me: MeDto }) {
   const fx = useFx();
+  const badge = me.equipped.badge ? shopItem(me.equipped.badge) : undefined;
   const previous = useRef(me);
   const [shaking, setShaking] = useState(false);
   const webgl = useMemo(supportsWebGL, []);
@@ -57,7 +58,7 @@ export function Hud({ me }: { me: MeDto }) {
 
   const portrait = (
     <div className="flex h-full items-center justify-center">
-      <HeroPortrait mood={moodForHp(me.hp)} size={120} />
+      <HeroPortrait mood={moodForHp(me.hp)} size={120} equipped={me.equipped} />
     </div>
   );
 
@@ -73,7 +74,14 @@ export function Hud({ me }: { me: MeDto }) {
 
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
         <div className="shrink-0">
-          <p className="font-display text-xl font-bold break-all text-ink">{me.nickname}</p>
+          <p className="font-display text-xl font-bold break-all text-ink">
+            {me.nickname}
+            {badge && (
+              <span className="ml-2 text-base" title={badge.name} aria-label={`Insignă: ${badge.name}`}>
+                {badge.icon}
+              </span>
+            )}
+          </p>
           <p className="font-display text-sm text-gold">
             Nivelul {me.level} <span className="text-muted">·</span>{' '}
             <span aria-label={`${me.coins} monede de aur`}>◈ {me.coins} aur</span>
@@ -86,6 +94,11 @@ export function Hud({ me }: { me: MeDto }) {
             title="Seria: +5% experiență pentru fiecare zi la rând cu cel puțin o misiune terminată la timp (maximum ×1,5)"
           >
             🔥 Serie {me.streakDays} {me.streakDays === 1 ? 'zi' : 'zile'} · bonus ×{me.comboMultiplier.toFixed(2)}
+            {me.streakFreezes > 0 && (
+              <span className="ml-2 text-mana" title="Streak Freeze: păstrează seria o zi fără misiuni">
+                🧊 ×{me.streakFreezes}
+              </span>
+            )}
           </p>
         </div>
       </div>

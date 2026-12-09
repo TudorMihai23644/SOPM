@@ -1,4 +1,4 @@
-import type { MeDto } from '@deadlinehero/shared';
+import { shopItem, type MeDto } from '@deadlinehero/shared';
 import { Text, View } from 'react-native';
 import { font, space, useTheme } from '../lib/theme';
 import { Card, StatBar } from './ui';
@@ -21,7 +21,10 @@ export function Hud({ me }: { me: MeDto }) {
           {m.face}
         </Text>
         <View style={{ flex: 1 }}>
-          <Text style={[font.display, { color: colors.gold, fontSize: 20 }]}>{me.nickname}</Text>
+          <Text style={[font.display, { color: colors.gold, fontSize: 20 }]}>
+            {me.nickname}
+            {me.equipped.badge ? ` ${shopItem(me.equipped.badge)?.icon ?? ''}` : ''}
+          </Text>
           <Text style={{ color: colors.muted }}>
             Nivelul {me.level} · {m.label}
           </Text>
@@ -33,6 +36,7 @@ export function Hud({ me }: { me: MeDto }) {
           {me.streakDays > 0 && (
             <Text style={{ color: colors.ember, fontWeight: '700' }}>
               🔥 {me.streakDays} zile · ×{me.comboMultiplier.toFixed(2)}
+              {me.streakFreezes > 0 ? ` · 🧊${me.streakFreezes}` : ''}
             </Text>
           )}
         </View>
