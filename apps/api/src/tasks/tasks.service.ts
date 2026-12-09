@@ -17,7 +17,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 import { TaskErrors } from './errors';
 import { OverdueService } from './overdue.service';
-import { toTaskDto, undoDeadline } from './task.mapper';
+import { RecurrenceService } from './recurrence.service';
+import { toTaskDto, undoDeadline, WITH_SUBTASKS } from './task.mapper';
 import type { ListTasksQuery } from './tasks.query';
 
 type Tx = Prisma.TransactionClient;
@@ -31,6 +32,7 @@ export class TasksService {
     private readonly overdue: OverdueService,
     private readonly game: GameService,
     private readonly users: UsersService,
+    private readonly recurrence: RecurrenceService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -60,9 +62,12 @@ export class TasksService {
           description: data.description ?? null,
           deadlineAt: deadline,
           difficulty: data.difficulty,
+          recurrence: data.recurrence ?? null,
           createdAt: now,
           updatedAt: now,
+          subtasks: { create: (data.subtasks ?? []).map((title, position) => ({ title, position })) },
         },
+        include: WITH_SUBTASKS,
       });
       await this.log(tx, created, 'CREATED', null, 'UPCOMING', now);
       return created;
@@ -79,6 +84,7 @@ export class TasksService {
     const tasks = await this.prisma.task.findMany({
       where: { ownerId: userId, ...(query.status ? { status: { in: query.status } } : {}) },
       orderBy,
+      include: WITH_SUBTASKS,
       take: query.limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
     });
@@ -92,7 +98,7 @@ export class TasksService {
 
   async get(userId: string, taskId: string): Promise<TaskDto> {
     await this.overdue.markAllOverdue(userId);
-    const task = await this.prisma.task.findFirst({ where: { id: taskId, ownerId: userId } });
+    const task = await this.prisma.task.findFirst({ where: { id: taskId, ownerId: userId }, include: WITH_SUBTASKS });
     if (!task) throw TaskErrors.notFound();
     return toTaskDto(task, this.clock.now());
   }
@@ -105,6 +111,7 @@ export class TasksService {
       const changes: Prisma.TaskUpdateInput = { updatedAt: now };
       if (data.title !== undefined) changes.title = data.title;
       if (data.description !== undefined) changes.description = data.description;
+      if (data.recurrence !== undefined) changes.recurrence = data.recurrence;
 
       let postponed = false;
       if (data.deadlineAt !== undefined) {
@@ -140,6 +147,7 @@ export class TasksService {
       const event: HistoryEvent = task.status === 'OVERDUE' ? 'COMPLETED_LATE' : 'COMPLETED';
       await this.log(tx, updated, event, task.status, 'COMPLETED', now, reward.tooFast ? 'TOO_FAST' : null);
       await this.game.checkAchievements(tx, userId);
+      await this.recurrence.spawnNext(tx, updated, now);
       return { task: updated, reward };
     });
   }
@@ -149,6 +157,8 @@ export class TasksService {
       if (!ACTIVE.includes(task.status)) throw TaskErrors.notActive();
       const updated = await tx.task.update({ where: { id: task.id }, data: { status: 'CANCELLED', updatedAt: now } });
       await this.log(tx, updated, 'CANCELLED', task.status, 'CANCELLED', now);
+      // Abandonarea unei apariții nu oprește seria; repetarea se oprește din editare.
+      await this.recurrence.spawnNext(tx, updated, now);
       return { task: updated };
     });
   }
@@ -189,8 +199,9 @@ export class TasksService {
     return this.prisma.$transaction(async (tx) => {
       const locked = await this.lock(tx, userId, taskId);
       const result = await change(tx, await this.applyOverdue(tx, locked, now), now);
+      const full = await tx.task.findUniqueOrThrow({ where: { id: result.task.id }, include: WITH_SUBTASKS });
       return {
-        task: toTaskDto(result.task, now),
+        task: toTaskDto(full, now),
         user: await this.users.getMe(userId, tx),
         ...(result.reward ? { reward: result.reward } : {}),
       };
@@ -212,6 +223,7 @@ export class TasksService {
     });
     const ko = await this.game.applyOverduePenalty(tx, updated);
     await this.log(tx, updated, 'OVERDUE', 'UPCOMING', 'OVERDUE', task.deadlineAt, ko ? 'KO' : null);
+    await this.recurrence.spawnNext(tx, updated, now);
     return tx.task.findUniqueOrThrow({ where: { id: task.id } });
   }
 

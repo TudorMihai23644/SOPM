@@ -4,6 +4,7 @@ import {
   DIFFICULTY_LABELS,
   updateTaskSchema,
   type Difficulty,
+  type Recurrence,
   type Page,
   type TaskDto,
   type UpdateTaskInput,
@@ -14,6 +15,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { DeadlineField } from '../src/components/DeadlineField';
 import { DifficultyPicker } from '../src/components/DifficultyPicker';
+import { RecurrencePicker, SubtaskChecklist } from '../src/components/Subtasks';
 import { Body, Button, Field, FormError, Notice, Screen } from '../src/components/ui';
 import { api, fieldErrors } from '../src/lib/api';
 import { validate } from '../src/lib/form';
@@ -30,6 +32,8 @@ export default function TaskScreen() {
     description: task?.description ?? '',
     deadline: task ? new Date(task.deadlineAt) : defaultDeadline(),
     difficulty: (task?.difficulty ?? 'MEDIUM') as Difficulty,
+    recurrence: (task?.recurrence ?? null) as Recurrence | null,
+    steps: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -57,11 +61,23 @@ export default function TaskScreen() {
       if (values.title !== task.title) patch.title = values.title;
       if (values.description !== (task.description ?? '')) patch.description = values.description;
       if (deadlineChanged) patch.deadlineAt = deadlineAt;
+      if (values.recurrence !== task.recurrence) patch.recurrence = values.recurrence;
       if (Object.keys(patch).length === 0) return router.back();
       clientErrors = validate(updateTaskSchema, patch).errors;
       send = () => api.tasks.update(task.id, patch);
     } else {
-      const input = { title: values.title, description: values.description, deadlineAt, difficulty: values.difficulty };
+      const steps = values.steps
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const input = {
+        title: values.title,
+        description: values.description,
+        deadlineAt,
+        difficulty: values.difficulty,
+        ...(values.recurrence ? { recurrence: values.recurrence } : {}),
+        ...(steps.length ? { subtasks: steps } : {}),
+      };
       clientErrors = validate(createTaskSchema, input).errors;
       send = () => api.tasks.create(input);
     }
@@ -112,6 +128,19 @@ export default function TaskScreen() {
           </Body>
         ) : (
           <DifficultyPicker value={values.difficulty} error={errors.difficulty} onChange={(difficulty) => setValues({ ...values, difficulty })} />
+        )}
+        <RecurrencePicker value={values.recurrence} onChange={(recurrence) => setValues({ ...values, recurrence })} />
+        {values.recurrence && <Body muted>Când o termini, o abandonezi sau o ratezi, apare următoarea, la aceeași oră.</Body>}
+        {task ? (
+          <SubtaskChecklist task={task} editable />
+        ) : (
+          <Field
+            label="Pași (opțional, câte unul pe rând)"
+            value={values.steps}
+            error={errors.subtasks}
+            multiline
+            onChangeText={(steps) => setValues({ ...values, steps })}
+          />
         )}
         <Button title={task ? 'Salvează' : 'Adaugă misiunea'} loading={busy} onPress={() => void submit()} />
         {task && (

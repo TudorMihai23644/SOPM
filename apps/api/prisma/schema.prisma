@@ -121,12 +121,20 @@ model Task {
   undoUsed          Boolean     @default(false) @map("undo_used")
   /// Numărul finalizării; intră în cheia recompensei, ca o refinalizare după Undo să fie distinctă.
   completionAttempt Int         @default(0) @map("completion_attempt")
+  /// Versiunea 2: DAILY, WEEKDAYS sau WEEKLY; null = o singură dată.
+  recurrence        String?     @db.VarChar(10)
+  /// Prima apariție a seriei (aceeași pentru toate apariițiile unei activități recurente).
+  seriesId          String?     @map("series_id") @db.Uuid
+  /// Următoarea apariție a fost deja creată (o singură dată, chiar la rulări simultane).
+  nextSpawned       Boolean     @default(false) @map("next_spawned")
 
   owner   User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   history HistoryLog[]
   focusSessions FocusSession[]
+  subtasks      Subtask[]
 
   @@index([ownerId, status, deadlineAt])
+  @@index([recurrence, nextSpawned, status])
   @@index([status, deadlineAt])
   @@map("tasks")
 }
@@ -400,4 +408,18 @@ model RaidReward {
   @@id([raidId, userId])
   @@index([paidAt])
   @@map("raid_rewards")
+}
+
+/// Pașii unei activități (Versiunea 2).
+model Subtask {
+  id       String  @id @default(uuid()) @db.Uuid
+  taskId   String  @map("task_id") @db.Uuid
+  title    String  @db.VarChar(120)
+  done     Boolean @default(false)
+  position Int
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, position])
+  @@map("subtasks")
 }

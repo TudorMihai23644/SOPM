@@ -12,6 +12,7 @@ import type {
   FocusSummaryDto,
   RaidResponse,
   ShopActionResponse,
+  UpdateSubtaskInput,
   ShopDto,
   TeamDto,
   UpdateProfileInput,
@@ -167,6 +168,12 @@ export const api = {
     cancel: (id: string) => authed<TaskActionResponse>(`/tasks/${id}/cancel`, { method: 'POST' }),
     undo: (id: string) => authed<TaskActionResponse>(`/tasks/${id}/undo`, { method: 'POST' }),
     remove: (id: string) => authed<void>(`/tasks/${id}`, { method: 'DELETE' }),
+    addSubtask: (id: string, title: string) =>
+      authed<TaskDto>(`/tasks/${id}/subtasks`, { method: 'POST', body: JSON.stringify({ title }) }),
+    updateSubtask: (id: string, subtaskId: string, input: UpdateSubtaskInput) =>
+      authed<TaskDto>(`/tasks/${id}/subtasks/${subtaskId}`, { method: 'PATCH', body: JSON.stringify(input) }),
+    removeSubtask: (id: string, subtaskId: string) =>
+      authed<TaskDto>(`/tasks/${id}/subtasks/${subtaskId}`, { method: 'DELETE' }),
   },
 
   history: (cursor?: string) =>

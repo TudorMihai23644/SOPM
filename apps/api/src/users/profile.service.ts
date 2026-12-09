@@ -71,7 +71,11 @@ export class ProfileService {
       },
     });
     const [tasks, history, ledger, stamina, membership, participation, inventory, itemUses, achievements, focusSessions] = await Promise.all([
-      this.prisma.task.findMany({ where: { ownerId: userId }, orderBy: { createdAt: 'asc' } }),
+      this.prisma.task.findMany({
+        where: { ownerId: userId },
+        orderBy: { createdAt: 'asc' },
+        include: { subtasks: { orderBy: { position: 'asc' } } },
+      }),
       this.prisma.historyLog.findMany({ where: { userId }, orderBy: [{ at: 'asc' }, { seq: 'asc' }] }),
       this.prisma.rewardLedger.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.dailyStamina.findMany({ where: { userId }, orderBy: { gameDay: 'asc' } }),

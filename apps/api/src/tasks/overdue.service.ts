@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { CLOCK, type Clock } from '../common/clock';
 import { GameService } from '../game/game.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { RecurrenceService } from './recurrence.service';
 
 const BATCH_SIZE = 500;
 
@@ -17,6 +18,7 @@ export class OverdueService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly game: GameService,
+    private readonly recurrence: RecurrenceService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -79,6 +81,8 @@ export class OverdueService {
       if (count < BATCH_SIZE) break;
     }
     await this.applyPendingPenalties(ownerId);
+    // Activitățile recurente devenite restante își creează următoarea apariție.
+    await this.recurrence.spawnPending(ownerId);
     return total;
   }
 }

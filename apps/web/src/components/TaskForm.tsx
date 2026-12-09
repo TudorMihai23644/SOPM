@@ -3,8 +3,11 @@ import {
   DEFAULT_GAME_CONFIG,
   DIFFICULTIES,
   DIFFICULTY_LABELS,
+  RECURRENCE_LABELS,
+  RECURRENCES,
   updateTaskSchema,
   type Difficulty,
+  type Recurrence,
   type TaskDto,
 } from '@deadlinehero/shared';
 import { useId, useState, type FormEvent } from 'react';
@@ -35,11 +38,15 @@ function defaultDeadline(): string {
 
 export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
   const descriptionId = useId();
+  const recurrenceId = useId();
+  const stepsId = useId();
   const [values, setValues] = useState({
     title: task?.title ?? '',
     description: task?.description ?? '',
     deadline: task ? toLocalInput(new Date(task.deadlineAt)) : defaultDeadline(),
     difficulty: (task?.difficulty ?? 'MEDIUM') as Difficulty,
+    recurrence: (task?.recurrence ?? '') as Recurrence | '',
+    steps: '',
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -50,13 +57,26 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
     const minDeadline = Date.now() + DEFAULT_GAME_CONFIG.minDeadlineLeadSeconds * 1000;
     const deadlineChanged = !task || new Date(deadlineAt).getTime() !== new Date(task.deadlineAt).getTime();
 
+    const recurrence = values.recurrence || null;
+    const steps = values.steps
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
     const payload: Record<string, unknown> = task
       ? {
           title: values.title,
           description: values.description,
           ...(deadlineChanged ? { deadlineAt } : {}),
+          ...(recurrence !== task.recurrence ? { recurrence } : {}),
         }
-      : { title: values.title, description: values.description, deadlineAt, difficulty: values.difficulty };
+      : {
+          title: values.title,
+          description: values.description,
+          deadlineAt,
+          difficulty: values.difficulty,
+          ...(recurrence ? { recurrence } : {}),
+          ...(steps.length ? { subtasks: steps } : {}),
+        };
 
     const { data, errors: clientErrors } = task
       ? validate(updateTaskSchema, payload)
@@ -141,6 +161,47 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
           </div>
           {errors.difficulty && <p className="mt-1 text-sm text-blood">✖ {errors.difficulty}</p>}
         </fieldset>
+      )}
+
+      <div className="space-y-1.5">
+        <label htmlFor={recurrenceId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
+          Se repetă
+        </label>
+        <select
+          id={recurrenceId}
+          value={values.recurrence}
+          onChange={(e) => setValues({ ...values, recurrence: e.target.value as Recurrence | '' })}
+          className="block min-h-11 w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 text-base text-ink outline-none focus:border-gold"
+        >
+          <option value="">Nu, o singură dată</option>
+          {RECURRENCES.map((r) => (
+            <option key={r} value={r}>
+              {RECURRENCE_LABELS[r]}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-muted">
+          {values.recurrence
+            ? 'Când o termini, o abandonezi sau o ratezi, apare următoarea, la aceeași oră.'
+            : 'Alege o regulă ca misiunea să revină singură.'}
+        </p>
+        {errors.recurrence && <p className="text-sm text-blood">✖ {errors.recurrence}</p>}
+      </div>
+
+      {!task && (
+        <div className="space-y-1.5">
+          <label htmlFor={stepsId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
+            Pași <span className="font-normal normal-case">(opțional, câte unul pe rând)</span>
+          </label>
+          <textarea
+            id={stepsId}
+            rows={3}
+            value={values.steps}
+            onChange={(e) => setValues({ ...values, steps: e.target.value })}
+            className="block w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
+          />
+          {errors.subtasks && <p className="text-sm text-blood">✖ {errors.subtasks}</p>}
+        </div>
       )}
 
       <div className="space-y-1.5">

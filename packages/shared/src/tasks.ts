@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DIFFICULTIES, type Difficulty } from './config';
+import { MAX_SUBTASKS, recurrenceSchema, subtaskTitleSchema, type Recurrence, type SubtaskDto } from './recurrence';
 import type { MeDto, TaskStatus } from './types';
 
 export const taskTitleSchema = z
@@ -24,6 +25,10 @@ export const createTaskSchema = z.object({
   description: taskDescriptionSchema.optional(),
   deadlineAt: taskDeadlineSchema,
   difficulty: difficultySchema,
+  /** Versiunea 2: cât de des se repetă (lipsă = o singură dată). */
+  recurrence: recurrenceSchema.nullable().optional(),
+  /** Versiunea 2: pașii activității. */
+  subtasks: z.array(subtaskTitleSchema).max(MAX_SUBTASKS, { error: `Cel mult ${MAX_SUBTASKS} pași` }).optional(),
 });
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
 export type CreateTaskData = z.output<typeof createTaskSchema>;
@@ -35,6 +40,8 @@ export const updateTaskSchema = z
       title: taskTitleSchema.optional(),
       description: taskDescriptionSchema.optional(),
       deadlineAt: taskDeadlineSchema.optional(),
+      /** null oprește repetarea. */
+      recurrence: recurrenceSchema.nullable().optional(),
     },
     { error: 'Câmp necunoscut sau care nu se poate modifica' },
   )
@@ -80,6 +87,8 @@ export interface TaskDto {
   postponesLeft: number;
   /** Până când se mai poate apăsa Undo; null dacă nu se mai poate. */
   undoAvailableUntil: string | null;
+  recurrence: Recurrence | null;
+  subtasks: SubtaskDto[];
 }
 
 /** Ce a primit (sau pierdut) jucătorul la o acțiune, pentru efectele din interfață. */

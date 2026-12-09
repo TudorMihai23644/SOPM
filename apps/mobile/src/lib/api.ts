@@ -25,6 +25,7 @@ import {
   type TaskStatus,
   type TeamDto,
   type UpdateProfileInput,
+  type UpdateSubtaskInput,
   type UpdateTaskInput,
 } from '@deadlinehero/shared';
 import * as SecureStore from 'expo-secure-store';
@@ -168,6 +169,11 @@ export const api = {
     cancel: (id: string) => authed<TaskActionResponse>(`/tasks/${id}/cancel`, post()),
     undo: (id: string) => authed<TaskActionResponse>(`/tasks/${id}/undo`, post()),
     remove: (id: string) => authed<void>(`/tasks/${id}`, { method: 'DELETE' }),
+    addSubtask: (id: string, title: string) => authed<TaskDto>(`/tasks/${id}/subtasks`, post({ title })),
+    updateSubtask: (id: string, subtaskId: string, input: UpdateSubtaskInput) =>
+      authed<TaskDto>(`/tasks/${id}/subtasks/${subtaskId}`, { method: 'PATCH', body: JSON.stringify(input) }),
+    removeSubtask: (id: string, subtaskId: string) =>
+      authed<TaskDto>(`/tasks/${id}/subtasks/${subtaskId}`, { method: 'DELETE' }),
   },
 
   history: (cursor?: string) =>

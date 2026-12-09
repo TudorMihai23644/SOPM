@@ -1,10 +1,11 @@
-import { DIFFICULTY_LABELS, TASK_STATUS_LABELS, type TaskDto, type TaskStatus } from '@deadlinehero/shared';
+import { DIFFICULTY_LABELS, RECURRENCE_LABELS, TASK_STATUS_LABELS, type TaskDto, type TaskStatus } from '@deadlinehero/shared';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import Swipeable, { SwipeDirection, type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { formatDateTime, formatRemaining } from '../lib/time';
 import { font, radius, space, TOUCH, useTheme, type Palette } from '../lib/theme';
+import { SubtaskChecklist } from './Subtasks';
 import { Badge, Button } from './ui';
 
 const STATUS_STYLE: Record<TaskStatus, { icon: string; color: keyof Palette }> = {
@@ -144,10 +145,17 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
             {task.difficulty === 'HARD' ? '♛ Boss' : DIFFICULTY_LABELS[task.difficulty]} · {formatDateTime(task.deadlineAt)}
           </Text>
           {task.postponeCount > 0 && <Text style={{ color: colors.ember, fontSize: 13 }}>amânată ×{task.postponeCount}</Text>}
+          {task.recurrence && <Text style={{ color: colors.mana, fontSize: 13 }}>↻ {RECURRENCE_LABELS[task.recurrence]}</Text>}
+          {task.subtasks.length > 0 && (
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              ☑ {task.subtasks.filter((s) => s.done).length}/{task.subtasks.length}
+            </Text>
+          )}
         </View>
         {expanded && (
           <View style={{ gap: space.sm }}>
             {task.description ? <Text style={{ color: colors.ink, fontSize: 15 }}>{task.description}</Text> : null}
+            <SubtaskChecklist task={task} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {active && <Button title="✓ Completă" onPress={complete} />}
               {task.status === 'UPCOMING' && <Button title="Editează" variant="secondary" onPress={() => actions.edit(task)} />}

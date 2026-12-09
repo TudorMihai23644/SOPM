@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import {
+  createSubtaskSchema,
   createTaskSchema,
+  updateSubtaskSchema,
   updateTaskSchema,
   type CreateTaskData,
   type HistoryEntryDto,
@@ -15,15 +17,21 @@ import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { TaskErrors } from './errors';
 import { HistoryService } from './history.service';
 import { historyQuerySchema, listTasksQuerySchema, type HistoryQuery, type ListTasksQuery } from './tasks.query';
+import { SubtaskErrors, SubtasksService } from './subtasks.service';
 import { TasksService } from './tasks.service';
+import type { z } from 'zod';
 
 /** Un id invalid se tratează ca o activitate inexistentă (404), la fel ca una a altui utilizator. */
 const TaskId = () => new ParseUUIDPipe({ exceptionFactory: () => TaskErrors.notFound() });
+const SubtaskId = () => new ParseUUIDPipe({ exceptionFactory: () => SubtaskErrors.notFound() });
 
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)
 export class TasksController {
-  constructor(private readonly tasks: TasksService) {}
+  constructor(
+    private readonly tasks: TasksService,
+    private readonly subtasks: SubtasksService,
+  ) {}
 
   @Get()
   list(
@@ -77,6 +85,35 @@ export class TasksController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@CurrentUserId() userId: string, @Param('id', TaskId()) id: string): Promise<void> {
     return this.tasks.remove(userId, id);
+  }
+
+  /** Pașii activității (Versiunea 2). */
+  @Post(':id/subtasks')
+  addSubtask(
+    @CurrentUserId() userId: string,
+    @Param('id', TaskId()) id: string,
+    @Body(new ZodValidationPipe(createSubtaskSchema)) body: z.output<typeof createSubtaskSchema>,
+  ): Promise<TaskDto> {
+    return this.subtasks.add(userId, id, body.title);
+  }
+
+  @Patch(':id/subtasks/:subtaskId')
+  updateSubtask(
+    @CurrentUserId() userId: string,
+    @Param('id', TaskId()) id: string,
+    @Param('subtaskId', SubtaskId()) subtaskId: string,
+    @Body(new ZodValidationPipe(updateSubtaskSchema)) body: z.output<typeof updateSubtaskSchema>,
+  ): Promise<TaskDto> {
+    return this.subtasks.update(userId, id, subtaskId, body);
+  }
+
+  @Delete(':id/subtasks/:subtaskId')
+  removeSubtask(
+    @CurrentUserId() userId: string,
+    @Param('id', TaskId()) id: string,
+    @Param('subtaskId', SubtaskId()) subtaskId: string,
+  ): Promise<TaskDto> {
+    return this.subtasks.remove(userId, id, subtaskId);
   }
 }
 

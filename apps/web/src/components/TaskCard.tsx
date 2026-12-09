@@ -1,8 +1,9 @@
-import { DEFAULT_GAME_CONFIG, DIFFICULTY_LABELS, type Difficulty, type TaskDto } from '@deadlinehero/shared';
+import { DEFAULT_GAME_CONFIG, DIFFICULTY_LABELS, RECURRENCE_LABELS, type Difficulty, type TaskDto } from '@deadlinehero/shared';
 import { formatDateTime, formatRelative } from '../lib/time';
 import { Countdown } from './Countdown';
 import { MonsterIcon } from './Portrait';
 import { StatusBadge } from './StatusBadge';
+import { SubtaskList } from './SubtaskList';
 
 interface TaskCardProps {
   task: TaskDto;
@@ -55,6 +56,14 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
               {boss ? '♛ Boss' : DIFFICULTY_LABELS[task.difficulty]}
             </span>
             <StatusBadge status={task.status} />
+            {task.recurrence && (
+              <span
+                className="rounded-[2px] border border-mana/60 bg-abyss/60 px-1.5 py-0.5 font-display text-[11px] font-bold tracking-wider text-mana uppercase"
+                title="Activitate recurentă: următoarea apariție se creează singură"
+              >
+                ↻ {RECURRENCE_LABELS[task.recurrence]}
+              </span>
+            )}
             {active && <Countdown deadline={task.deadlineAt} />}
           </div>
           <h3 className={`mt-2 font-display text-lg font-bold break-words ${active ? 'text-ink' : 'text-muted line-through'}`}>
@@ -71,6 +80,7 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
             {task.postponeCount > 0 && <> · amânată {task.postponeCount === 1 ? 'o dată' : `de ${task.postponeCount} ori`}</>}
           </p>
           {task.description && <p className="mt-2 text-sm whitespace-pre-line text-ink/85">{task.description}</p>}
+          <SubtaskList task={task} />
 
           {active && (
             <p className="mt-2 text-sm">
