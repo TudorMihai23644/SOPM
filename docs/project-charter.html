@@ -31,6 +31,7 @@
   .check strong:first-child { display: block; margin-bottom: 2pt; }
   .check ul { margin: 0; }
   .appendix { break-before: page; }
+  a { color: #8a6a1f; text-decoration: underline; }
   code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f1; padding: 0 2pt; }
 </style>
 </head>
@@ -41,13 +42,6 @@
 <h2>Scopul proiectului</h2>
 <p>DeadlineHero este o aplicație web care transformă sarcinile personale într-un joc: finalizezi activități la timp și primești XP și monede, întârzii și pierzi HP. Se adresează studenților care vor să-și termine sarcinile la timp, singuri sau într-o echipă de până la 4 persoane.</p>
 <p>Aplicația are o versiune web și una mobilă (Android și iOS) și se joacă ca un RPG dark fantasy: pe web, un cavaler 3D animat luptă cu scheleții care răsar din misiunile ratate, iar fiecare misiune îndeplinită la timp crește experiența, aurul și seria jucătorului.</p>
-
-<table class="narrow">
-  <tr><th>Element</th><th>Valoare</th></tr>
-  <tr><td>Sponsor</td><td>De completat (cadrul didactic coordonator)</td></tr>
-  <tr><td>Responsabil de produs</td><td>Eremia Simona</td></tr>
-  <tr><td>Durată</td><td>16 noiembrie 2026 – 10 ianuarie 2027 (8 săptămâni)</td></tr>
-</table>
 
 <h2>Obiective și criterii de succes</h2>
 <p>Fiecare obiectiv are un criteriu verificabil la demo-ul final.</p>
@@ -63,7 +57,7 @@
 </table>
 
 <h2>Glosar</h2>
-<p>Termenii de mai jos apar în tot documentul. Valorile exacte, regulile de calcul și verificările pentru fiecare funcție sunt în <strong>Anexa A — Cum funcționează aplicația</strong>; cine implementează sau testează o funcție pornește de acolo.</p>
+<p>Termenii de mai jos apar în tot documentul. Valorile exacte, regulile de calcul și verificările pentru fiecare funcție sunt în <a href="#anexa-a"><strong>Anexa A — Cum funcționează aplicația</strong></a>; cine implementează sau testează o funcție pornește de acolo.</p>
 <table>
   <tr><th style="width:24%">Termen</th><th>Ce înseamnă</th></tr>
   <tr><td>Activitate (misiune)</td><td>O sarcină personală cu titlu, descriere opțională, termen și dificultate. În interfață se numește „misiune”.</td></tr>
@@ -140,7 +134,7 @@
 </table>
 
 <h2>Pașii de realizare a aplicației</h2>
-<p>Fiecare pas se bazează pe cel dinainte și are un rezultat pe care îl putem testa. Coloana „Detalii” trimite la secțiunea din Anexa A cu regulile exacte și verificările pasului.</p>
+<p>Fiecare pas se bazează pe cel dinainte și are un rezultat pe care îl putem testa. Coloana „Detalii” trimite la secțiunea din <a href="#anexa-a">Anexa A</a> cu regulile exacte și verificările pasului.</p>
 <table>
   <tr><th>Pas</th><th style="width:36%">Ce facem</th><th>Rezultat</th><th>Săpt.</th><th>Detalii</th></tr>
   <tr><td>1</td><td>Pregătim proiectul: repo, structură, bază de date, CI, verificarea planurilor gratuite de hosting</td><td>Proiect gol care pornește și trece testele; hosting ales</td><td>1</td><td>—</td></tr>
@@ -207,7 +201,7 @@
 
 <!-- ====================================================================== -->
 <section class="appendix">
-<h2>Anexa A — Cum funcționează aplicația</h2>
+<h2 id="anexa-a">Anexa A — Cum funcționează aplicația</h2>
 <p>Anexa descrie, pentru cineva nou în proiect, ce face fiecare funcție, cu valorile exacte. Fiecare secțiune se încheie cu <strong>Cum verificăm</strong>: scenarii pe care le poate rula oricine, manual sau ca test automat. Toate regulile de joc se calculează pe server; interfața doar afișează rezultatul. Valorile numerice stau într-un singur loc în cod (<code>packages/shared/src/config.ts</code>), ca web, mobil și server să folosească aceleași cifre.</p>
 
 <h3>A.1 Conturi, sesiuni și confidențialitate</h3>
