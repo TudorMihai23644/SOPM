@@ -4,34 +4,36 @@ import { THEME_PALETTES } from '@deadlinehero/shared';
 import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 /**
- * Tokenii de design: aceleași roluri de culoare ca pe web (piatră, fier, pergament),
+ * Tokenii de design: aceleași roluri de culoare ca pe web (negru și vin; aurul doar pentru pradă),
  * cu variantă deschisă și închisă. Contrastul textului respectă WCAG AA.
  */
 const dark = {
-  bg: '#0b0907',
-  panel: '#17120e',
-  panel2: '#241c15',
-  line: '#4a3a28',
-  ink: '#ecdfc4',
-  muted: '#ab9b80',
-  gold: '#d9ab4a',
-  onGold: '#1d1307',
-  ember: '#e07a35',
-  blood: '#e0505a',
+  bg: '#0a0406',
+  panel: '#1a0a0f',
+  panel2: '#2b1018',
+  line: '#5a2130',
+  ink: '#f4e6e8',
+  muted: '#b9979d',
+  gold: '#ea5a72',
+  onGold: '#ffffff',
+  coin: '#e8bd5f',
+  ember: '#ff7a45',
+  blood: '#ff3d4f',
   heal: '#7cc35a',
   mana: '#6aa4e6',
   arcane: '#b297e0',
 };
 
 const light: typeof dark = {
-  bg: '#f4ecdb',
-  panel: '#fbf6ea',
-  panel2: '#efe3c9',
-  line: '#bfa173',
-  ink: '#2a1c0f',
-  muted: '#66543f',
-  gold: '#855600',
-  onGold: '#fbf6ea',
+  bg: '#f6eced',
+  panel: '#fdf7f8',
+  panel2: '#f1dfe2',
+  line: '#d3a2ab',
+  ink: '#2a0f15',
+  muted: '#6e4a52',
+  gold: '#8e1b33',
+  onGold: '#ffffff',
+  coin: '#855600',
   ember: '#a3470a',
   blood: '#b0202a',
   heal: '#2d6f1d',
@@ -43,7 +45,7 @@ export type Palette = typeof dark;
 export type ThemeName = 'dark' | 'light';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 3, md: 6 } as const;
+export const radius = { sm: 10, md: 16 } as const;
 /** Ținta tactilă minimă din specificații. */
 export const TOUCH = 44;
 export const font = {

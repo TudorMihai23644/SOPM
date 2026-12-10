@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import {
   ActivityIndicator,
   Pressable,
@@ -177,13 +178,18 @@ export function Notice({ message, tone = 'heal' }: { message?: string | null; to
   );
 }
 
-const BAR_COLORS = { xp: 'gold', hp: 'blood', stamina: 'mana' } as const;
+const BAR_COLORS = { xp: 'coin', hp: 'blood', stamina: 'mana' } as const;
 
 /** Bară de progres; valoarea apare și ca text, nu doar prin culoare. */
 export function StatBar({ label, value, max, kind }: { label: string; value: number; max: number; kind: keyof typeof BAR_COLORS }) {
-  const { colors } = useTheme();
+  const { colors, reduceMotion } = useTheme();
   const color = colors[BAR_COLORS[kind]];
   const percent = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  const width = useSharedValue(percent);
+  useEffect(() => {
+    width.value = reduceMotion ? percent : withSpring(percent, { damping: 14, stiffness: 120 });
+  }, [percent, width, reduceMotion]);
+  const fill = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   return (
     <View
       accessible
@@ -199,7 +205,7 @@ export function StatBar({ label, value, max, kind }: { label: string; value: num
         </Text>
       </View>
       <View style={[styles.track, { borderColor: colors.line, backgroundColor: colors.bg }]}>
-        <View style={{ width: `${percent}%`, height: '100%', backgroundColor: color }} />
+        <Animated.View style={[{ height: '100%', backgroundColor: color, borderRadius: 999 }, fill]} />
       </View>
     </View>
   );
@@ -239,7 +245,7 @@ export function Loading({ text = t('Se încarcă…') }: { text?: string }) {
 }
 
 export const styles = StyleSheet.create({
-  card: { borderWidth: 2, borderRadius: radius.md, padding: space.lg, gap: space.md },
+  card: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.md },
   button: {
     minHeight: TOUCH,
     minWidth: TOUCH,
@@ -252,7 +258,7 @@ export const styles = StyleSheet.create({
   input: { minHeight: TOUCH, borderWidth: 2, borderRadius: radius.sm, paddingHorizontal: space.md, fontSize: 16 },
   alert: { borderWidth: 2, borderRadius: radius.sm, padding: space.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  track: { height: 12, borderWidth: 1, borderRadius: 2, overflow: 'hidden' },
+  track: { height: 12, borderWidth: 1, borderRadius: 999, overflow: 'hidden' },
   badge: { borderWidth: 1, borderRadius: 2, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start' },
   empty: { borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.md, padding: space.xl, gap: space.md, alignItems: 'center' },
 });

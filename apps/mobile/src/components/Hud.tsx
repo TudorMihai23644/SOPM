@@ -31,7 +31,7 @@ export function Hud({ me }: { me: MeDto }) {
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text accessibilityLabel={t('{0} monede', me.coins)} style={[font.display, { color: colors.gold, fontSize: 20 }]}>
+          <Text accessibilityLabel={t('{0} monede', me.coins)} style={[font.display, { color: colors.coin, fontSize: 20 }]}>
             ◈ {me.coins}
           </Text>
           {me.streakDays > 0 && (

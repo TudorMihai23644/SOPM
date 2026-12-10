@@ -37,7 +37,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
               type="button"
               onClick={onClose}
               aria-label={t('Închide')}
-              className="-m-2 inline-flex h-11 w-11 items-center justify-center rounded-[3px] text-muted hover:text-gold"
+              className="-m-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-gold"
             >
               ✕
             </button>

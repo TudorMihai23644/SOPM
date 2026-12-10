@@ -8,6 +8,7 @@ import { emitScene, supportsWebGL } from '../scene/events';
 import { Orb } from './Orb';
 import { AchievementBadges } from './Achievements';
 import { HeroPortrait, moodForHp } from './Portrait';
+import { CountUp } from '../lib/motion';
 import { StatBar } from './StatBar';
 import { t } from '../lib/i18n';
 
@@ -91,7 +92,9 @@ export function Hud({ me }: { me: MeDto }) {
           </p>
           <p className="font-display text-sm text-gold">
             {t('Nivelul')}{' '}{me.level} <span className="text-muted">·</span>{' '}
-            <span aria-label={t('{0} monede de aur', me.coins)}>◈ {me.coins}{' '}{t('aur')}</span>
+            <span className="glow-coin text-coin" aria-label={t('{0} monede de aur', me.coins)}>
+              ◈ <CountUp value={me.coins} />{' '}{t('aur')}
+            </span>
           </p>
         </div>
         <div className="min-w-0 flex-1 space-y-2">

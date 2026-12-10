@@ -79,7 +79,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
   return (
     <form className="space-y-4" onSubmit={handleSubmit} noValidate>
       {errors.form && (
-        <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
+        <p role="alert" className="rounded-lg border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
           {errors.form}
         </p>
       )}
@@ -105,7 +105,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
           {DIFFICULTIES.map((difficulty) => (
             <label
               key={difficulty}
-              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border-2 px-3 py-2 text-sm font-bold uppercase ${
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-bold uppercase ${
                 values.difficulty === difficulty ? 'border-gold bg-gold/10' : 'border-line hover:border-muted'
               }`}
             >
@@ -131,7 +131,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {members.map((m) => (
-            <label key={m.userId} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border-2 border-line px-3">
+            <label key={m.userId} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-line px-3">
               <input
                 type="checkbox"
                 checked={values.participantIds.includes(m.userId)}
@@ -156,7 +156,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
           maxLength={2000}
           value={values.description}
           onChange={(e) => setValues({ ...values, description: e.target.value })}
-          className="block w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
+          className="block w-full rounded-lg border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
         />
       </div>
 

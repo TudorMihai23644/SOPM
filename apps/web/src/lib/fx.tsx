@@ -55,8 +55,8 @@ function loadSettings(): Settings {
 }
 
 const TONES: Record<Tone, string> = {
-  xp: 'text-gold glow-gold',
-  coin: 'text-gold glow-gold',
+  xp: 'text-coin glow-coin',
+  coin: 'text-coin glow-coin',
   hp: 'text-heal glow-heal',
   damage: 'text-blood glow-blood',
   combo: 'text-ember glow-ember',
@@ -167,7 +167,7 @@ function OverlayScreen({ overlay, onClose }: { overlay: NonNullable<Overlay>; on
             </p>
             <p className="mt-4 font-display text-2xl text-ink sm:text-3xl">{t('Nivelul')}{' '}{overlay.level}</p>
             <p className="mt-3 text-lg text-muted">
-              +{overlay.coins} <span className="text-gold">◈</span>{' '}{t('aur')}
+              +{overlay.coins} <span className="text-coin">◈</span>{' '}{t('aur')}
             </p>
           </>
         ) : (

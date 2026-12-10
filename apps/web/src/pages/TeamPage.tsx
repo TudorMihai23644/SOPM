@@ -126,7 +126,7 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
         </div>
         <div className="text-right">
           <p className="font-display text-xs tracking-wider text-muted uppercase">{t('Seiful echipei')}</p>
-          <p className="font-display text-2xl font-bold text-gold tabular-nums">◈ {team.vaultCoins}</p>
+          <p className="font-display text-2xl font-bold text-coin tabular-nums">◈ {team.vaultCoins}</p>
         </div>
       </div>
 
@@ -136,7 +136,7 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <span className="font-display text-xs tracking-wider text-muted uppercase">{t('Cod de invitație')}</span>
-        <code className="rounded-[3px] border-2 border-gold/60 bg-abyss px-3 py-1.5 font-display text-lg font-bold tracking-[0.4em] text-gold">
+        <code className="rounded-lg border-2 border-gold/60 bg-abyss px-3 py-1.5 font-display text-lg font-bold tracking-[0.4em] text-gold">
           {team.inviteCode}
         </code>
         <Button variant="secondary" onClick={() => void copyCode()} aria-live="polite">
@@ -150,7 +150,7 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
       </div>
 
       <h3 className="mt-6 font-display text-sm font-bold tracking-wider text-muted uppercase">{t('Membri')}</h3>
-      <ul className="mt-2 divide-y divide-line rounded-[3px] border border-line">
+      <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
         {team.members.map((m) => (
           <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
             <span>

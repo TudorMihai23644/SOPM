@@ -29,7 +29,7 @@ export function UndoToast({ message, until, onUndo, onExpire }: UndoToastProps) 
       <button
         type="button"
         onClick={onUndo}
-        className="min-h-11 shrink-0 rounded-[3px] border-2 border-line px-3 font-display text-sm font-bold tracking-wider text-gold uppercase hover:border-gold"
+        className="min-h-11 shrink-0 rounded-lg border-2 border-line px-3 font-display text-sm font-bold tracking-wider text-gold uppercase hover:border-gold"
       >
         {t('Anulează ·')}{' '}{seconds}{t('s')}
       </button>

@@ -90,7 +90,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
             maxLength={120}
             placeholder={t('+ Adaugă un pas')}
             onChange={(e) => setTitle(e.target.value)}
-            className="min-h-9 flex-1 rounded-[3px] border border-line bg-abyss/60 px-2 text-sm text-ink outline-none focus:border-gold"
+            className="min-h-9 flex-1 rounded-lg border border-line bg-abyss/60 px-2 text-sm text-ink outline-none focus:border-gold"
           />
           {title.trim() && (
             <button type="submit" disabled={busy} className="min-h-9 px-3 font-display text-xs font-bold text-gold uppercase">

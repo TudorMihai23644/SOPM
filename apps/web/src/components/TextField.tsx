@@ -19,7 +19,7 @@ export function TextField({ label, error, hint, ...input }: TextFieldProps) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`block min-h-11 w-full rounded-[3px] border-2 bg-abyss/80 px-3 py-2 text-base text-ink shadow-[inset_0_2px_6px_rgb(0_0_0/0.7)] outline-none transition placeholder:text-muted/60 focus:border-gold ${
+        className={`block min-h-11 w-full rounded-lg border-2 bg-abyss/80 px-3 py-2 text-base text-ink shadow-[inset_0_2px_6px_rgb(0_0_0/0.7)] outline-none transition placeholder:text-muted/60 focus:border-gold ${
           error ? 'border-blood' : 'border-line'
         }`}
         {...input}

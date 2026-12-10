@@ -7,7 +7,7 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
   const option = (active: boolean) =>
     compact
       ? `min-h-11 px-3 font-display text-xs font-bold tracking-wider uppercase ${active ? 'text-gold' : 'text-muted hover:text-ink'}`
-      : `inline-flex min-h-11 items-center gap-2 rounded-[3px] border-2 px-4 font-display text-sm font-bold tracking-wider uppercase ${
+      : `inline-flex min-h-11 items-center gap-2 rounded-lg border-2 px-4 font-display text-sm font-bold tracking-wider uppercase ${
           active ? 'border-gold bg-gold/10 text-gold' : 'border-line text-muted hover:text-ink'
         }`;
   return (

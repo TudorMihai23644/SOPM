@@ -74,7 +74,7 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
   const canReview = (p: QuestParticipantDto) => open && p.status === 'AWAITING_REVIEW' && p.userId !== meId;
 
   return (
-    <article className="panel p-4" aria-labelledby={`quest-${quest.id}`}>
+    <article className="panel tilt p-4" aria-labelledby={`quest-${quest.id}`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 id={`quest-${quest.id}`} className="font-display text-lg font-bold break-words text-ink">
@@ -103,7 +103,7 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
       <p className="mt-3 font-display text-xs tracking-wider text-muted uppercase">
         {t('Validați:')}{' '}{validated} / {active.length}
       </p>
-      <ul className="mt-2 divide-y divide-line rounded-[3px] border border-line">
+      <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
         {quest.participants.map((p) => (
           <li key={p.userId} className="px-3 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -169,7 +169,7 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
                   onChange={(e) => setReason(e.target.value)}
                   placeholder={t('De ce nu e gata? (obligatoriu)')}
                   maxLength={200}
-                  className="min-h-11 min-w-0 flex-1 rounded-[3px] border-2 border-line bg-abyss/80 px-3 text-ink outline-none focus:border-gold"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border-2 border-line bg-abyss/80 px-3 text-ink outline-none focus:border-gold"
                 />
                 <Button type="submit" variant="danger" loading={busy === `reject-${p.userId}`}>
                   {t('Trimite')}

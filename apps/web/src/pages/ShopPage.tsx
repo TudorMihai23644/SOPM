@@ -89,7 +89,7 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
             <h1 className="glow-gold font-display text-2xl font-bold text-gold">{t('Magazinul')}</h1>
             <p className="mt-1 text-muted">{t('Cheltuie aurul câștigat pe misiuni: teme, insigne, haine pentru erou și obiecte utile.')}</p>
           </div>
-          <p className="panel px-4 py-2 font-display text-lg font-bold text-gold" aria-label={t('{0} monede de aur', me.coins)}>
+          <p className="panel glow-coin px-4 py-2 font-display text-lg font-bold text-coin" aria-label={t('{0} monede de aur', me.coins)}>
             ◈ {me.coins}{' '}{t('aur')}
           </p>
         </div>
@@ -97,7 +97,7 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
         {message && (
           <p
             role={message.tone === 'error' ? 'alert' : 'status'}
-            className={`rounded-[3px] border-2 px-3 py-2 text-sm ${
+            className={`rounded-lg border-2 px-3 py-2 text-sm ${
               message.tone === 'error' ? 'border-blood bg-blood/10 text-blood' : 'border-heal/60 bg-heal/10 text-heal'
             }`}
           >
@@ -164,14 +164,14 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
                     const reason = purchaseError(item.id, { coins: me.coins, level: me.level, owned: item.owned });
                     const consumable = item.slot === null;
                     return (
-                      <li key={item.id} className={`panel flex gap-3 p-4 ${item.equipped ? 'border-gold' : ''}`}>
+                      <li key={item.id} className={`panel tilt flex gap-3 p-4 ${item.equipped ? 'border-gold' : ''}`}>
                         <span aria-hidden className="text-3xl leading-none">
                           {item.icon}
                         </span>
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <h3 className="font-display font-bold text-ink">{t(item.name)}</h3>
-                            <span className="font-display text-sm font-bold text-gold">{item.price > 0 ? `◈ ${item.price}` : t('Trofeu de raid')}</span>
+                            <span className="font-display text-sm font-bold text-coin">{item.price > 0 ? `◈ ${item.price}` : t('Trofeu de raid')}</span>
                           </div>
                           <p className="text-sm text-muted">{t(item.description)}</p>
                           <p className="text-xs text-muted">

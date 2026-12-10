@@ -11,7 +11,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 const toggleClass = (on: boolean) =>
-  `inline-flex h-11 min-w-11 items-center justify-center rounded-[3px] border-2 px-2 text-sm font-bold ${
+  `inline-flex h-11 min-w-11 items-center justify-center rounded-lg border-2 px-2 text-sm font-bold ${
     on ? 'border-gold text-gold' : 'border-line text-muted hover:text-ink'
   }`;
 

@@ -20,7 +20,7 @@ export function CharacterEditor({ value, onChange, equipped, mood = 'vigorous' }
         <button
           type="button"
           onClick={() => onChange(randomAppearance())}
-          className="min-h-11 rounded-[3px] border-2 border-line px-3 font-display text-xs font-bold tracking-wider text-muted uppercase hover:border-gold hover:text-gold"
+          className="min-h-11 rounded-lg border-2 border-line px-3 font-display text-xs font-bold tracking-wider text-muted uppercase hover:border-gold hover:text-gold"
         >
           🎲 {t('La întâmplare')}
         </button>
@@ -56,7 +56,7 @@ export function CharacterEditor({ value, onChange, equipped, mood = 'vigorous' }
                       role="radio"
                       aria-checked={active}
                       onClick={select}
-                      className={`min-h-9 rounded-[3px] border-2 px-3 font-display text-xs font-bold tracking-wider uppercase ${
+                      className={`min-h-9 rounded-lg border-2 px-3 font-display text-xs font-bold tracking-wider uppercase ${
                         active ? 'border-gold bg-gold/10 text-gold' : 'border-line text-muted hover:text-ink'
                       }`}
                     >

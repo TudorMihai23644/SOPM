@@ -45,7 +45,7 @@ export function RegisterPage() {
     <AuthLayout title={t('Un erou nou')} subtitle={t('Îndeplinește-ți misiunile la timp, adună experiență și aur și nu-ți pierde viața.')}>
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         {errors.form && (
-          <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
+          <p role="alert" className="rounded-lg border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
             {errors.form}
           </p>
         )}

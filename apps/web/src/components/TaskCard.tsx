@@ -1,4 +1,5 @@
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_LABELS, RECURRENCE_LABELS, type Difficulty, type TaskDto } from '@deadlinehero/shared';
+import { burst } from '../lib/motion';
 import { formatDateTime, formatRelative } from '../lib/time';
 import { Countdown } from './Countdown';
 import { MonsterIcon } from './Portrait';
@@ -33,7 +34,7 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
 
   return (
     <li
-      className={`panel relative overflow-hidden p-4 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${style.accent} ${
+      className={`panel ${active ? 'tilt' : ''} relative overflow-hidden p-4 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${style.accent} ${
         overdue ? 'animate-pulse-blood border-blood' : ''
       } ${!active ? 'opacity-70' : ''}`}
     >
@@ -41,11 +42,14 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
         {active && (
           <button
             type="button"
-            onClick={onComplete}
+            onClick={(event) => {
+              burst(event.currentTarget.closest('li'));
+              onComplete();
+            }}
             disabled={busy}
             aria-label={t('Marchează „{0}” ca finalizată', task.title)}
             title={t('Misiune îndeplinită')}
-            className="mt-0.5 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[3px] border-2 border-line bg-abyss text-xl text-muted/50 shadow-[inset_0_2px_6px_rgb(0_0_0/0.8)] transition hover:border-gold hover:text-gold disabled:opacity-50"
+            className="mt-0.5 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-line bg-abyss text-xl text-muted/50 shadow-[inset_0_2px_6px_rgb(0_0_0/0.8)] transition hover:border-gold hover:text-gold disabled:opacity-50"
           >
             ✓
           </button>
@@ -89,7 +93,7 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
                 <span className="text-blood">{t('Monstrul te-a lovit: −')}{values.hpLoss}{' '}{t('viață. Încă o poți termina pentru 25% experiență.')}</span>
               ) : (
                 <>
-                  <span className="text-gold">{t('Răsplată:')}{' '}{values.xp}{' '}{t('XP · ◈')}{' '}{values.coins}{' '}{t('aur')}</span>
+                  <span className="text-coin">{t('Răsplată:')}{' '}{values.xp}{' '}{t('XP · ◈')}{' '}{values.coins}{' '}{t('aur')}</span>
                   <span className="text-muted">{' '}{t('· dacă o ratezi:')}{' '}</span>
                   <span className="text-blood">−{values.hpLoss}{' '}{t('viață')}</span>
                 </>

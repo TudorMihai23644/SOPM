@@ -107,7 +107,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
   return (
     <form className="space-y-4" onSubmit={handleSubmit} noValidate>
       {errors.form && (
-        <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
+        <p role="alert" className="rounded-lg border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
           {errors.form}
         </p>
       )}
@@ -139,7 +139,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
             {DIFFICULTIES.map((difficulty) => (
               <label
                 key={difficulty}
-                className={`flex min-h-11 cursor-pointer flex-col rounded-[3px] border-2 px-3 py-2 text-sm transition ${
+                className={`flex min-h-11 cursor-pointer flex-col rounded-lg border-2 px-3 py-2 text-sm transition ${
                   values.difficulty === difficulty
                     ? 'border-gold bg-gold/10 shadow-[0_0_10px_rgb(217_171_74/0.3)]'
                     : 'border-line hover:border-muted'
@@ -172,7 +172,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
           id={recurrenceId}
           value={values.recurrence}
           onChange={(e) => setValues({ ...values, recurrence: e.target.value as Recurrence | '' })}
-          className="block min-h-11 w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 text-base text-ink outline-none focus:border-gold"
+          className="block min-h-11 w-full rounded-lg border-2 border-line bg-abyss/70 px-3 text-base text-ink outline-none focus:border-gold"
         >
           <option value="">{t('Nu, o singură dată')}</option>
           {RECURRENCES.map((r) => (
@@ -199,7 +199,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
             rows={3}
             value={values.steps}
             onChange={(e) => setValues({ ...values, steps: e.target.value })}
-            className="block w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
+            className="block w-full rounded-lg border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
           />
           {errors.subtasks && <p className="text-sm text-blood">✖ {errors.subtasks}</p>}
         </div>
@@ -215,7 +215,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
           maxLength={2000}
           value={values.description}
           onChange={(e) => setValues({ ...values, description: e.target.value })}
-          className="block w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
+          className="block w-full rounded-lg border-2 border-line bg-abyss/70 px-3 py-2 text-base text-ink outline-none focus:border-gold"
         />
         {errors.description && <p className="text-sm text-blood">✖ {errors.description}</p>}
       </div>

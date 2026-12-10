@@ -31,13 +31,13 @@ function Section({ title, children, tone = 'gold' }: { title: string; children: 
 function FormAlert({ errors, success }: { errors: FieldErrors; success?: string | null }) {
   if (errors.form) {
     return (
-      <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
+      <p role="alert" className="rounded-lg border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
         {errors.form}
       </p>
     );
   }
   return success ? (
-    <p role="status" className="rounded-[3px] border-2 border-heal/60 bg-heal/10 px-3 py-2 text-sm text-heal">
+    <p role="status" className="rounded-lg border-2 border-heal/60 bg-heal/10 px-3 py-2 text-sm text-heal">
       ✓ {success}
     </p>
   ) : null;
@@ -97,7 +97,7 @@ function ProfileForm({ me }: { me: MeDto }) {
           id={tzId}
           value={values.timezone}
           onChange={(e) => setValues({ ...values, timezone: e.target.value })}
-          className="block min-h-11 w-full rounded-[3px] border-2 border-line bg-abyss/80 px-3 text-base text-ink outline-none focus:border-gold"
+          className="block min-h-11 w-full rounded-lg border-2 border-line bg-abyss/80 px-3 text-base text-ink outline-none focus:border-gold"
         >
           {zones.map((zone) => (
             <option key={zone} value={zone}>
@@ -210,7 +210,7 @@ function PasswordForm() {
 function Appearance() {
   const { settings, setSettings } = useFx();
   const option = (active: boolean) =>
-    `inline-flex min-h-11 items-center gap-2 rounded-[3px] border-2 px-4 font-display text-sm font-bold tracking-wider uppercase ${
+    `inline-flex min-h-11 items-center gap-2 rounded-lg border-2 px-4 font-display text-sm font-bold tracking-wider uppercase ${
       active ? 'border-gold bg-gold/10 text-gold' : 'border-line text-muted hover:text-ink'
     }`;
   return (

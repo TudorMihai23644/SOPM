@@ -10,7 +10,7 @@ import { t } from '../lib/i18n';
 
 function Alert({ message }: { message?: string }) {
   return message ? (
-    <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
+    <p role="alert" className="rounded-lg border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
       {message}
     </p>
   ) : null;

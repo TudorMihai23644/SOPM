@@ -35,7 +35,7 @@ export function LoginPage() {
     <AuthLayout title={t('Întoarcerea eroului')} subtitle={t('Intră în cont ca să-ți continui misiunile.')}>
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         {errors.form && (
-          <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
+          <p role="alert" className="rounded-lg border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
             {errors.form}
           </p>
         )}

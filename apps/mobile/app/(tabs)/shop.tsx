@@ -118,7 +118,7 @@ export default function ShopScreen() {
                       <Text style={[font.display, { color: colors.ink, fontSize: 16, flex: 1 }]}>
                         {item.icon} {t(item.name)}
                       </Text>
-                      <Text style={[font.display, { color: colors.gold }]}>{item.price > 0 ? `◈ ${item.price}` : 'Trofeu'}</Text>
+                      <Text style={[font.display, { color: colors.coin }]}>{item.price > 0 ? `◈ ${item.price}` : 'Trofeu'}</Text>
                     </View>
                     <Body muted>{t(item.description)}</Body>
                     <Body muted>
