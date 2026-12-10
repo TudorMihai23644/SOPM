@@ -1,10 +1,10 @@
 import type { MeDto } from '@deadlinehero/shared';
 import { useQuery } from '@tanstack/react-query';
 import { AppHeader } from '../components/AppHeader';
+import { AgendaCard, Greeting, HeroCard, StatTiles } from '../components/Dashboard';
 import { Hud } from '../components/Hud';
 import { QuestLog } from '../components/QuestLog';
 import { api } from '../lib/api';
-import { t } from '../lib/i18n';
 
 export function HomePage({ initialUser }: { initialUser: MeDto }) {
   // Profilul se reîmprospătează la un minut, ca HP-ul pierdut pe misiunile ratate să apară singur.
@@ -16,10 +16,17 @@ export function HomePage({ initialUser }: { initialUser: MeDto }) {
   });
 
   return (
-    <div className="min-h-screen pb-28">
+    <div className="min-h-screen pb-28 lg:pl-72">
       <AppHeader />
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-6">
-        <h1 className="sr-only">{t('Quest Log')}</h1>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 lg:px-6 lg:py-8">
+        <Greeting me={me} />
+        <div className="grid gap-5 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <HeroCard me={me} />
+          </div>
+          <AgendaCard />
+        </div>
+        <StatTiles me={me} />
         <Hud me={me} />
         <QuestLog />
       </main>

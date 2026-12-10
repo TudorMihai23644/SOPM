@@ -324,9 +324,9 @@ export function TeamPage({ initialUser }: { initialUser: MeDto }) {
   useTeamRealtime(onEvent);
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen lg:pl-72 pb-16">
       <AppHeader />
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-6">
+      <main className="mx-auto max-w-5xl lg:px-6 lg:py-8 space-y-8 px-4 py-6">
         <div>
           <h1 className="glow-gold font-display text-2xl font-bold text-gold">{t('Echipa')}</h1>
           <p className="mt-1 text-muted">{t('Sarcini comune, validate de colegi, cu bonus de grup când toată lumea termină la timp.')}</p>

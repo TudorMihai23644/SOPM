@@ -12,6 +12,7 @@ import { Modal } from './Modal';
 import { TaskCard } from './TaskCard';
 import { TaskForm } from './TaskForm';
 import { UndoToast } from './UndoToast';
+import { NEW_QUEST_EVENT } from './Dashboard';
 import { t } from '../lib/i18n';
 
 const CLOSED: TaskStatus[] = ['COMPLETED', 'CANCELLED'];
@@ -32,6 +33,13 @@ export function QuestLog() {
   useEffect(() => {
     if (active.dataUpdatedAt) void queryClient.invalidateQueries({ queryKey: ['me'] });
   }, [active.dataUpdatedAt, queryClient]);
+
+  // Butoanele „Misiune nouă” din panoul de sus deschid același formular.
+  useEffect(() => {
+    const open = () => setDialog({ kind: 'create' });
+    window.addEventListener(NEW_QUEST_EVENT, open);
+    return () => window.removeEventListener(NEW_QUEST_EVENT, open);
+  }, []);
 
   const closed = useQuery({
     queryKey: ['tasks', 'closed'],

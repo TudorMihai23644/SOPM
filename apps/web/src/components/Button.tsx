@@ -19,7 +19,7 @@ export function Button({ variant = 'primary', loading = false, disabled, classNa
     <button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`btn inline-flex min-h-11 items-center justify-center rounded-lg border-2 px-4 py-2 font-display text-sm font-bold tracking-wider uppercase transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`btn inline-flex min-h-11 items-center justify-center rounded-full border-2 px-4 py-2 font-display text-sm font-bold tracking-wider uppercase transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:saturate-[0.25] disabled:shadow-none ${VARIANTS[variant]} ${className}`}
       {...rest}
     >
       {loading ? t('Se încarcă…') : children}

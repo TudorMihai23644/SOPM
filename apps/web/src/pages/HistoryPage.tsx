@@ -38,9 +38,9 @@ export function HistoryPage() {
   const entries = history.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lg:pl-72">
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="mx-auto max-w-5xl lg:px-6 lg:py-8 px-4 py-8">
         <h1 className="glow-gold font-display text-2xl font-bold text-gold">{t('Cronica eroului')}</h1>
         <p className="mt-2 text-muted">{t('Tot ce s-a întâmplat cu misiunile tale, cea mai nouă faptă prima.')}</p>
 

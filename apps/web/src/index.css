@@ -97,7 +97,7 @@
   .panel {
     position: relative;
     border: 1px solid color-mix(in srgb, var(--color-line) 70%, rgb(255 255 255 / 0.12));
-    border-radius: 14px;
+    border-radius: 20px;
     background:
       linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.01) 45%, transparent),
       color-mix(in srgb, var(--color-panel) 58%, transparent);
