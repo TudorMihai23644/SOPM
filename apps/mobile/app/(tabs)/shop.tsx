@@ -16,11 +16,12 @@ import { Body, Button, Card, FormError, Label, Loading, Notice, Screen, Title } 
 import { api, ApiRequestError } from '../../src/lib/api';
 import { useAuth } from '../../src/lib/auth';
 import { font, space, useTheme } from '../../src/lib/theme';
+import { t } from '../../src/lib/i18n';
 
 const REASON: Record<string, (item: ShopItemDto) => string> = {
-  LEVEL_TOO_LOW: (item) => `Nivelul ${item.minLevel}`,
-  NOT_ENOUGH_COINS: () => 'Aur insuficient',
-  ALREADY_OWNED: () => 'Deținut',
+  LEVEL_TOO_LOW: (item) => t('Nivelul {0}', item.minLevel),
+  NOT_ENOUGH_COINS: () => t('Aur insuficient'),
+  ALREADY_OWNED: () => t('Deținut'),
   UNKNOWN_ITEM: () => 'Indisponibil',
 };
 
@@ -38,7 +39,7 @@ export default function ShopScreen() {
   const [error, setError] = useState<string | undefined>();
   const keys = useRef(new Map<string, string>());
 
-  if (!me || shop.isLoading) return <Loading text="Negustorul își aranjează marfa…" />;
+  if (!me || shop.isLoading) return <Loading text={t('Negustorul își aranjează marfa…')} />;
 
   async function run(id: string, action: () => Promise<ShopActionResponse>, success: (r: ShopActionResponse) => string) {
     setBusy(id);
@@ -51,7 +52,7 @@ export default function ShopScreen() {
       setNotice(success(res));
       return true;
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : 'A apărut o eroare.');
+      setError(e instanceof ApiRequestError ? e.message : t('A apărut o eroare.'));
       return false;
     } finally {
       setBusy(null);
@@ -61,7 +62,7 @@ export default function ShopScreen() {
   async function buy(item: ShopItemDto) {
     const key = keys.current.get(item.id) ?? newKey();
     keys.current.set(item.id, key);
-    if (await run(item.id, () => api.shop.purchase(item.id, key), () => `Ai cumpărat ${item.name}.`)) keys.current.delete(item.id);
+    if (await run(item.id, () => api.shop.purchase(item.id, key), () => t('Ai cumpărat {0}.', t(item.name)))) keys.current.delete(item.id);
   }
 
   const data = shop.data;
@@ -70,8 +71,8 @@ export default function ShopScreen() {
   return (
     <Screen onRefresh={() => void Promise.all([shop.refetch(), queryClient.invalidateQueries({ queryKey: ['me'] })])}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Title>Magazinul</Title>
-        <Text accessibilityLabel={`${me.coins} monede de aur`} style={[font.display, { color: colors.gold, fontSize: 20 }]}>
+        <Title>{t('Magazinul')}</Title>
+        <Text accessibilityLabel={t('{0} monede de aur', me.coins)} style={[font.display, { color: colors.gold, fontSize: 20 }]}>
           ◈ {me.coins}
         </Text>
       </View>
@@ -79,33 +80,33 @@ export default function ShopScreen() {
       <FormError message={error} />
 
       <Card>
-        <Label>Eroul tău</Label>
+        <Label>{t('Eroul tău')}</Label>
         {(Object.keys(EQUIP_SLOT_LABELS) as EquipSlot[]).map((slot) => {
           const item = me.equipped[slot] ? shopItem(me.equipped[slot]!) : null;
           return (
             <Body key={slot}>
-              {EQUIP_SLOT_LABELS[slot]}: {item ? `${item.icon} ${item.name}` : '—'}
+              {t(EQUIP_SLOT_LABELS[slot])}: {item ? `${item.icon} ${t(item.name)}` : '—'}
             </Body>
           );
         })}
         <Body>
-          🧊 Streak Freeze: {me.streakFreezes} · 🧪 Poțiuni: {me.hpPotions}
-          {data ? ` (azi ${data.potionsUsedToday}/${data.potionsPerDay})` : ''}
+          {t('🧊 Streak Freeze:')}{' '}{me.streakFreezes}{' '}{t('· 🧪 Poțiuni:')}{' '}{me.hpPotions}
+          {data ? t(' (azi {0}/{1})', data.potionsUsedToday, data.potionsPerDay) : ''}
         </Body>
         <Button
-          title={`Bea o poțiune (${me.hp}/${me.hpMax} viață)`}
+          title={t('Bea o poțiune ({0}/{1} viață)', me.hp, me.hpMax)}
           variant="secondary"
           loading={busy === 'potion'}
           disabled={!potion?.owned || me.hp >= me.hpMax || (data ? data.potionsUsedToday >= data.potionsPerDay : true)}
-          onPress={() => void run('potion', api.shop.usePotion, (r) => `+${r.hpGained ?? 0} viață.`)}
+          onPress={() => void run('potion', api.shop.usePotion, (r) => t('+{0} viață.', r.hpGained ?? 0))}
         />
       </Card>
 
-      {shop.isError && <FormError message="Magazinul nu se poate încărca acum." />}
+      {shop.isError && <FormError message={t('Magazinul nu se poate încărca acum.')} />}
       {data &&
         SHOP_KINDS.map((kind) => (
           <View key={kind} style={{ gap: space.sm }}>
-            <Label color={colors.gold}>{SHOP_KIND_LABELS[kind]}</Label>
+            <Label color={colors.gold}>{t(SHOP_KIND_LABELS[kind])}</Label>
             {data.items
               .filter((item) => item.kind === kind)
               .map((item) => {
@@ -115,18 +116,18 @@ export default function ShopScreen() {
                   <Card key={item.id} tone={item.equipped ? 'gold' : undefined}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
                       <Text style={[font.display, { color: colors.ink, fontSize: 16, flex: 1 }]}>
-                        {item.icon} {item.name}
+                        {item.icon} {t(item.name)}
                       </Text>
                       <Text style={[font.display, { color: colors.gold }]}>{item.price > 0 ? `◈ ${item.price}` : 'Trofeu'}</Text>
                     </View>
-                    <Body muted>{item.description}</Body>
+                    <Body muted>{t(item.description)}</Body>
                     <Body muted>
-                      {item.minLevel > 1 ? `Nivel minim ${item.minLevel} · ` : ''}
-                      {consumable ? `Ai ${item.owned} / ${item.maxOwned}` : item.equipped ? 'Echipat' : item.owned ? 'Deținut' : 'Nedeținut'}
+                      {item.minLevel > 1 ? t('Nivel minim {0} · ', item.minLevel) : ''}
+                      {consumable ? t('Ai {0} / {1}', item.owned, item.maxOwned) : item.equipped ? 'Echipat' : item.owned ? t('Deținut') : t('Nedeținut')}
                     </Body>
                     {(consumable || !item.owned) && (
                       <Button
-                        title={reason ? REASON[reason](item) : `Cumpără · ◈ ${item.price}`}
+                        title={reason ? REASON[reason](item) : t('Cumpără · ◈ {0}', item.price)}
                         loading={busy === item.id}
                         disabled={reason !== null || busy !== null}
                         onPress={() => void buy(item)}
@@ -134,7 +135,7 @@ export default function ShopScreen() {
                     )}
                     {!consumable && item.owned > 0 && (
                       <Button
-                        title={item.equipped ? 'Scoate' : 'Echipează'}
+                        title={item.equipped ? 'Scoate' : t('Echipează')}
                         variant="secondary"
                         loading={busy === `equip:${item.id}`}
                         disabled={busy !== null}
@@ -142,7 +143,7 @@ export default function ShopScreen() {
                           void run(
                             `equip:${item.id}`,
                             () => (item.equipped ? api.shop.unequip(item.id) : api.shop.equip(item.id)),
-                            () => (item.equipped ? `Ai scos ${item.name}.` : `Ai echipat ${item.name}.`),
+                            () => (item.equipped ? t('Ai scos {0}.', t(item.name)) : t('Ai echipat {0}.', t(item.name))),
                           )
                         }
                       />

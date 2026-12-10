@@ -10,6 +10,7 @@ import { ACTIVE_TASKS_KEY } from '../../src/lib/queries';
 import { syncReminders, useReminderPrefs } from '../../src/lib/reminders';
 import { useAuth } from '../../src/lib/auth';
 import { useTheme } from '../../src/lib/theme';
+import { t } from '../../src/lib/i18n';
 
 function icon(glyph: string) {
   return function TabIcon({ color }: { color: ColorValue }) {
@@ -69,11 +70,11 @@ export default function TabsLayout() {
           tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: 'Misiuni', tabBarIcon: icon('⚔') }} />
-        <Tabs.Screen name="team" options={{ title: 'Echipa', tabBarIcon: icon('⛨') }} />
-        <Tabs.Screen name="shop" options={{ title: 'Magazin', tabBarIcon: icon('◈') }} />
-        <Tabs.Screen name="history" options={{ title: 'Istoric', tabBarIcon: icon('📜') }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('☰') }} />
+        <Tabs.Screen name="index" options={{ title: t('Misiuni'), tabBarIcon: icon('⚔') }} />
+        <Tabs.Screen name="team" options={{ title: t('Echipa'), tabBarIcon: icon('⛨') }} />
+        <Tabs.Screen name="shop" options={{ title: t('Magazin'), tabBarIcon: icon('◈') }} />
+        <Tabs.Screen name="history" options={{ title: t('Istoric'), tabBarIcon: icon('📜') }} />
+        <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('☰') }} />
       </Tabs>
     </View>
   );

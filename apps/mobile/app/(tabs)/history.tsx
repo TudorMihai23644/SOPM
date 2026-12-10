@@ -6,6 +6,7 @@ import { Body, Button, Empty, Loading, Title } from '../../src/components/ui';
 import { api } from '../../src/lib/api';
 import { formatDateTime } from '../../src/lib/time';
 import { radius, space, useTheme, type Palette } from '../../src/lib/theme';
+import { t } from '../../src/lib/i18n';
 
 const EVENT_TONE: Record<HistoryEvent, keyof Palette> = {
   CREATED: 'ink',
@@ -24,8 +25,8 @@ const NOTES: Record<string, string> = {
 };
 
 function describe(entry: HistoryEntryDto): string {
-  const label = HISTORY_EVENT_LABELS[entry.event];
-  return entry.note && NOTES[entry.note] ? `${label} · ${NOTES[entry.note]}` : label;
+  const label = t(HISTORY_EVENT_LABELS[entry.event]);
+  return entry.note && NOTES[entry.note] ? `${label} · ${t(NOTES[entry.note])}` : label;
 }
 
 /** Cronica eroului: lista paginată a evenimentelor, cea mai nouă prima. */
@@ -53,17 +54,17 @@ export default function HistoryScreen() {
         }}
         ListHeaderComponent={
           <View style={{ gap: space.xs, marginBottom: space.md }}>
-            <Title size={26}>Cronica eroului</Title>
-            <Body muted>Tot ce s-a întâmplat cu misiunile tale, cea mai nouă faptă prima.</Body>
+            <Title size={26}>{t('Cronica eroului')}</Title>
+            <Body muted>{t('Tot ce s-a întâmplat cu misiunile tale, cea mai nouă faptă prima.')}</Body>
           </View>
         }
         ListEmptyComponent={
           history.isPending ? (
-            <Loading text="Se deschide cronica…" />
+            <Loading text={t('Se deschide cronica…')} />
           ) : history.isError ? (
-            <Empty text="Cronica nu s-a putut încărca." action={<Button title="Încearcă din nou" onPress={() => void history.refetch()} />} />
+            <Empty text={t('Cronica nu s-a putut încărca.')} action={<Button title={t('Încearcă din nou')} onPress={() => void history.refetch()} />} />
           ) : (
-            <Empty text="Cronica e încă goală. Scrie prima misiune pe tabla de misiuni." />
+            <Empty text={t('Cronica e încă goală. Scrie prima misiune pe tabla de misiuni.')} />
           )
         }
         ListFooterComponent={history.isFetchingNextPage ? <Loading /> : undefined}

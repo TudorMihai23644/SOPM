@@ -15,6 +15,7 @@ import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
 import { fromLocalInput, toLocalInput } from '../lib/time';
 import { Button } from './Button';
 import { TextField } from './TextField';
+import { t } from '../lib/i18n';
 
 interface TaskFormProps {
   /** Activitatea editată; lipsește la creare. */
@@ -26,7 +27,7 @@ interface TaskFormProps {
 const DIFFICULTY_HINTS: Record<Difficulty, string> = Object.fromEntries(
   DIFFICULTIES.map((d) => {
     const v = DEFAULT_GAME_CONFIG.difficulty[d];
-    return [d, `+${v.xp} XP · ◈ ${v.coins} aur · −${v.hpLoss} viață dacă o ratezi`];
+    return [d, t('+{0} XP · ◈ {1} aur · −{2} viață dacă o ratezi', v.xp, v.coins, v.hpLoss)];
   }),
 ) as Record<Difficulty, string>;
 
@@ -82,7 +83,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
       ? validate(updateTaskSchema, payload)
       : validate(createTaskSchema, payload);
     if (data && deadlineChanged && new Date(deadlineAt).getTime() < minDeadline) {
-      clientErrors.deadlineAt = 'Termenul trebuie să fie în viitor';
+      clientErrors.deadlineAt = t('Termenul trebuie să fie în viitor');
     }
     setErrors(clientErrors);
     if (!data || Object.keys(clientErrors).length > 0) return;
@@ -99,8 +100,8 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
 
   const postponeHint = task
     ? task.postponesLeft > 0
-      ? `Mutarea termenului mai târziu contează ca amânare (îți mai rămân ${task.postponesLeft}) și înjumătățește recompensa.`
-      : 'Ai folosit ambele amânări; termenul se mai poate doar apropia.'
+      ? t('Mutarea termenului mai târziu contează ca amânare (îți mai rămân {0}) și înjumătățește recompensa.', task.postponesLeft)
+      : t('Ai folosit ambele amânări; termenul se mai poate doar apropia.')
     : undefined;
 
   return (
@@ -111,7 +112,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
         </p>
       )}
       <TextField
-        label="Titlu"
+        label={t('Titlu')}
         value={values.title}
         maxLength={120}
         error={errors.title}
@@ -119,7 +120,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
         onChange={(e) => setValues({ ...values, title: e.target.value })}
       />
       <TextField
-        label="Termen"
+        label={t('Termen')}
         type="datetime-local"
         value={values.deadline}
         error={errors.deadlineAt}
@@ -129,11 +130,11 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
 
       {task ? (
         <p className="text-sm text-muted">
-          Dificultate: <strong className="text-ink">{DIFFICULTY_LABELS[task.difficulty]}</strong> (nu se mai poate schimba)
+          {t('Dificultate:')}{' '}<strong className="text-ink">{t(DIFFICULTY_LABELS[task.difficulty])}</strong>{' '}{t('(nu se mai poate schimba)')}
         </p>
       ) : (
         <fieldset>
-          <legend className="mb-1.5 font-display text-xs font-bold tracking-wider text-muted uppercase">Dificultate</legend>
+          <legend className="mb-1.5 font-display text-xs font-bold tracking-wider text-muted uppercase">{t('Dificultate')}</legend>
           <div className="grid gap-2 sm:grid-cols-3">
             {DIFFICULTIES.map((difficulty) => (
               <label
@@ -153,7 +154,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
                     onChange={() => setValues({ ...values, difficulty })}
                     className="accent-[#d9ab4a]"
                   />
-                  {difficulty === 'HARD' ? '♛ Boss' : DIFFICULTY_LABELS[difficulty]}
+                  {difficulty === 'HARD' ? t('♛ Boss') : t(DIFFICULTY_LABELS[difficulty])}
                 </span>
                 <span className="mt-1 text-xs text-muted">{DIFFICULTY_HINTS[difficulty]}</span>
               </label>
@@ -165,7 +166,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
 
       <div className="space-y-1.5">
         <label htmlFor={recurrenceId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
-          Se repetă
+          {t('Se repetă')}
         </label>
         <select
           id={recurrenceId}
@@ -173,17 +174,17 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
           onChange={(e) => setValues({ ...values, recurrence: e.target.value as Recurrence | '' })}
           className="block min-h-11 w-full rounded-[3px] border-2 border-line bg-abyss/70 px-3 text-base text-ink outline-none focus:border-gold"
         >
-          <option value="">Nu, o singură dată</option>
+          <option value="">{t('Nu, o singură dată')}</option>
           {RECURRENCES.map((r) => (
             <option key={r} value={r}>
-              {RECURRENCE_LABELS[r]}
+              {t(RECURRENCE_LABELS[r])}
             </option>
           ))}
         </select>
         <p className="text-xs text-muted">
           {values.recurrence
-            ? 'Când o termini, o abandonezi sau o ratezi, apare următoarea, la aceeași oră.'
-            : 'Alege o regulă ca misiunea să revină singură.'}
+            ? t('Când o termini, o abandonezi sau o ratezi, apare următoarea, la aceeași oră.')
+            : t('Alege o regulă ca misiunea să revină singură.')}
         </p>
         {errors.recurrence && <p className="text-sm text-blood">✖ {errors.recurrence}</p>}
       </div>
@@ -191,7 +192,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
       {!task && (
         <div className="space-y-1.5">
           <label htmlFor={stepsId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
-            Pași <span className="font-normal normal-case">(opțional, câte unul pe rând)</span>
+            {t('Pași')}{' '}<span className="font-normal normal-case">{t('(opțional, câte unul pe rând)')}</span>
           </label>
           <textarea
             id={stepsId}
@@ -206,7 +207,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
 
       <div className="space-y-1.5">
         <label htmlFor={descriptionId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
-          Descriere <span className="font-normal normal-case">(opțional)</span>
+          {t('Descriere')}{' '}<span className="font-normal normal-case">{t('(opțional)')}</span>
         </label>
         <textarea
           id={descriptionId}
@@ -221,10 +222,10 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Renunță
+          {t('Renunță')}
         </Button>
         <Button type="submit" loading={submitting}>
-          {task ? 'Salvează' : 'Acceptă misiunea'}
+          {task ? t('Salvează') : t('Acceptă misiunea')}
         </Button>
       </div>
     </form>

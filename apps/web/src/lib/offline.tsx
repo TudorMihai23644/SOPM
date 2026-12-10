@@ -2,7 +2,8 @@ import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persist
 import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
 import { useSyncExternalStore } from 'react';
-import { formatDateTime } from './time';
+import { formatDateTime } from './time';
+import { t } from './i18n';
 
 /**
  * Modul offline (Versiunea 2): ultimele date încărcate se păstrează în browser și se arată
@@ -44,8 +45,8 @@ export function OfflineBanner() {
       role="status"
       className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-gold bg-abyss/95 px-4 py-2 text-center text-sm text-ink shadow-[0_-6px_20px_rgb(0_0_0/0.6)]"
     >
-      <strong className="font-display text-gold">Ești offline.</strong> Vezi ultimele date salvate
-      {synced ? <> ({formatDateTime(new Date(synced).toISOString())})</> : null}. Acțiunile revin când se reface conexiunea.
+      <strong className="font-display text-gold">{t('Ești offline.')}</strong>{' '}{t('Vezi ultimele date salvate')}
+      {synced ? <> ({formatDateTime(new Date(synced).toISOString())})</> : null}{t('. Acțiunile revin când se reface conexiunea.')}
     </div>
   );
 }

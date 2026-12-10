@@ -8,6 +8,7 @@ import {
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { t } from './i18n';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -68,7 +69,7 @@ export function useReminderPrefs(): ReminderPrefs {
 export async function ensureNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, {
-      name: 'Amintiri pentru misiuni',
+      name: t('Amintiri pentru misiuni'),
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
@@ -86,7 +87,7 @@ export async function cancelAllReminders(): Promise<void> {
 /** Aduce notificările programate în acord cu lista de misiuni. */
 export async function syncReminders(tasks: TaskDto[], now = new Date()): Promise<number> {
   const current = await loadReminderPrefs();
-  const plan = planReminders(tasks, now, current);
+  const plan = planReminders(tasks, now, current, t);
   const signature = JSON.stringify(plan.map((r) => [r.key, r.at.getTime(), r.title]));
   if (signature === lastSignature) return plan.length;
   lastSignature = signature;
@@ -107,7 +108,7 @@ export async function syncReminders(tasks: TaskDto[], now = new Date()): Promise
 export async function sendTestReminder(): Promise<boolean> {
   if (!(await ensureNotificationPermission())) return false;
   await Notifications.scheduleNotificationAsync({
-    content: { title: '⧗ Amintirile funcționează', body: 'Așa vei afla când se apropie un termen.', sound: true },
+    content: { title: t('⧗ Amintirile funcționează'), body: t('Așa vei afla când se apropie un termen.'), sound: true },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL },
   });
   return true;

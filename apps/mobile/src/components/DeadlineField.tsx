@@ -4,6 +4,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { formatDateTime } from '../lib/time';
 import { space, TOUCH, useTheme } from '../lib/theme';
 import { Label, styles } from './ui';
+import { t } from '../lib/i18n';
 
 /** Alegerea termenului: pe Android data și apoi ora (dialoguri native), pe iOS un selector inline. */
 export function DeadlineField({ value, onChange, error }: { value: Date; onChange: (d: Date) => void; error?: string }) {
@@ -31,10 +32,10 @@ export function DeadlineField({ value, onChange, error }: { value: Date; onChang
 
   return (
     <View style={{ gap: space.xs }}>
-      <Label>Termen</Label>
+      <Label>{t('Termen')}</Label>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Termen: ${formatDateTime(value)}. Apasă pentru a schimba.`}
+        accessibilityLabel={t('Termen: {0}. Apasă pentru a schimba.', formatDateTime(value))}
         onPress={() => (Platform.OS === 'android' ? openAndroid() : setIosOpen((o) => !o))}
         style={[styles.input, { justifyContent: 'center', minHeight: TOUCH, borderColor: error ? colors.blood : colors.line, backgroundColor: colors.bg }]}
       >

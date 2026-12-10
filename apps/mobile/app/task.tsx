@@ -20,6 +20,7 @@ import { Body, Button, Field, FormError, Notice, Screen } from '../src/component
 import { api, fieldErrors } from '../src/lib/api';
 import { validate } from '../src/lib/form';
 import { ACTIVE_TASKS_KEY, defaultDeadline, refreshTaskData } from '../src/lib/queries';
+import { t } from '../src/lib/i18n';
 
 /** Crearea unei misiuni, sau editarea ei când primește ?id=. */
 export default function TaskScreen() {
@@ -41,8 +42,8 @@ export default function TaskScreen() {
   if (id && !task) {
     return (
       <Screen edges={['bottom']}>
-        <Notice tone="gold" message="Misiunea nu mai este activă." />
-        <Button title="Înapoi" onPress={() => router.back()} />
+        <Notice tone="gold" message={t('Misiunea nu mai este activă.')} />
+        <Button title={t('Înapoi')} onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -81,7 +82,7 @@ export default function TaskScreen() {
       clientErrors = validate(createTaskSchema, input).errors;
       send = () => api.tasks.create(input);
     }
-    if ((!task || deadlineChanged) && tooSoon) clientErrors.deadlineAt ??= 'Termenul trebuie să fie în viitor';
+    if ((!task || deadlineChanged) && tooSoon) clientErrors.deadlineAt ??= t('Termenul trebuie să fie în viitor');
     setErrors(clientErrors);
     if (Object.keys(clientErrors).length > 0) return;
 
@@ -101,16 +102,16 @@ export default function TaskScreen() {
       <Screen edges={['bottom']}>
         <FormError message={errors.form} />
         <Field
-          label="Titlu"
+          label={t('Titlu')}
           value={values.title}
           error={errors.title}
           maxLength={120}
           autoFocus={!task}
-          placeholder="Ex.: Proiect SOPM, capitolul 3"
+          placeholder={t('Ex.: Proiect SOPM, capitolul 3')}
           onChangeText={(title) => setValues({ ...values, title })}
         />
         <Field
-          label="Descriere (opțional)"
+          label={t('Descriere (opțional)')}
           value={values.description}
           error={errors.description}
           maxLength={2000}
@@ -122,35 +123,35 @@ export default function TaskScreen() {
           <Body muted>
             {postponing
               ? task.postponesLeft > 0
-                ? `Amânare: recompensa scade la ${DEFAULT_GAME_CONFIG.postponeMultiplier * 100}%. Mai poți amâna de ${task.postponesLeft} ori.`
-                : 'Nu mai poți amâna această misiune.'
-              : `Dificultatea (${DIFFICULTY_LABELS[values.difficulty]}) nu se mai schimbă după creare.`}
+                ? t('Amânare: recompensa scade la {0}%. Mai poți amâna de {1} ori.', DEFAULT_GAME_CONFIG.postponeMultiplier * 100, task.postponesLeft)
+                : t('Nu mai poți amâna această misiune.')
+              : t('Dificultatea ({0}) nu se mai schimbă după creare.', DIFFICULTY_LABELS[values.difficulty])}
           </Body>
         ) : (
           <DifficultyPicker value={values.difficulty} error={errors.difficulty} onChange={(difficulty) => setValues({ ...values, difficulty })} />
         )}
         <RecurrencePicker value={values.recurrence} onChange={(recurrence) => setValues({ ...values, recurrence })} />
-        {values.recurrence && <Body muted>Când o termini, o abandonezi sau o ratezi, apare următoarea, la aceeași oră.</Body>}
+        {values.recurrence && <Body muted>{t('Când o termini, o abandonezi sau o ratezi, apare următoarea, la aceeași oră.')}</Body>}
         {task ? (
           <SubtaskChecklist task={task} editable />
         ) : (
           <Field
-            label="Pași (opțional, câte unul pe rând)"
+            label={t('Pași (opțional, câte unul pe rând)')}
             value={values.steps}
             error={errors.subtasks}
             multiline
             onChangeText={(steps) => setValues({ ...values, steps })}
           />
         )}
-        <Button title={task ? 'Salvează' : 'Adaugă misiunea'} loading={busy} onPress={() => void submit()} />
+        <Button title={task ? t('Salvează') : t('Adaugă misiunea')} loading={busy} onPress={() => void submit()} />
         {task && (
           <Button
-            title="⏱ Focus pe această misiune"
+            title={t('⏱ Focus pe această misiune')}
             variant="secondary"
             onPress={() => router.replace({ pathname: '/focus', params: { taskId: task.id } })}
           />
         )}
-        <Button title="Renunță" variant="ghost" onPress={() => router.back()} />
+        <Button title={t('Renunță')} variant="ghost" onPress={() => router.back()} />
       </Screen>
     </KeyboardAvoidingView>
   );

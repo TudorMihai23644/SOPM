@@ -12,6 +12,7 @@ import { Modal } from './Modal';
 import { TaskCard } from './TaskCard';
 import { TaskForm } from './TaskForm';
 import { UndoToast } from './UndoToast';
+import { t } from '../lib/i18n';
 
 const CLOSED: TaskStatus[] = ['COMPLETED', 'CANCELLED'];
 
@@ -43,15 +44,15 @@ export function QuestLog() {
   function celebrate(reward: RewardDto, task: TaskDto) {
     emitScene({ type: 'attack', late: task.status === 'OVERDUE', taskId: task.id });
     if (reward.tooFast) {
-      fx.float('Prea grăbit: fără răsplată', 'info');
+      fx.float(t('Prea grăbit: fără răsplată'), 'info');
       fx.sfx('denied');
       return;
     }
-    if (reward.xp > 0) fx.float(`+${reward.xp} XP`, 'xp');
-    if (reward.coins > 0) fx.float(`+${reward.coins} ◈ aur`, 'coin');
-    if (reward.hp > 0) fx.float(`+${reward.hp} viață`, 'hp');
-    if (reward.multiplier > 1) fx.float(`🔥 Serie ×${reward.multiplier.toFixed(2)}`, 'combo');
-    if (reward.staminaCapped) fx.float(reward.xp > 0 ? 'Stamina epuizată' : 'Stamina epuizată: fără experiență', 'info');
+    if (reward.xp > 0) fx.float(t('+{0} XP', reward.xp), 'xp');
+    if (reward.coins > 0) fx.float(t('+{0} ◈ aur', reward.coins), 'coin');
+    if (reward.hp > 0) fx.float(t('+{0} viață', reward.hp), 'hp');
+    if (reward.multiplier > 1) fx.float(t('🔥 Serie ×{0}', reward.multiplier.toFixed(2)), 'combo');
+    if (reward.staminaCapped) fx.float(reward.xp > 0 ? t('Stamina epuizată') : t('Stamina epuizată: fără experiență'), 'info');
     if (reward.levelsGained > 0) {
       emitScene({ type: 'cheer' });
       setTimeout(() => fx.levelUp(reward.level, reward.levelsGained * 25), 1400);
@@ -74,7 +75,7 @@ export function QuestLog() {
     },
     onError: (err) => {
       fx.sfx('denied');
-      setError(err instanceof ApiRequestError ? err.message : 'Acțiunea nu a reușit.');
+      setError(err instanceof ApiRequestError ? err.message : t('Acțiunea nu a reușit.'));
     },
     onSettled: refresh,
   });
@@ -82,7 +83,7 @@ export function QuestLog() {
   const remove = useMutation({
     mutationFn: (task: TaskDto) => api.tasks.remove(task.id),
     onSuccess: () => setDialog(null),
-    onError: (err) => setError(err instanceof ApiRequestError ? err.message : 'Ștergerea nu a reușit.'),
+    onError: (err) => setError(err instanceof ApiRequestError ? err.message : t('Ștergerea nu a reușit.')),
     onSettled: refresh,
   });
 
@@ -109,10 +110,10 @@ export function QuestLog() {
     <section aria-labelledby="quests-title" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="quests-title" className="glow-gold font-display text-2xl font-bold text-gold">
-          Tabla de misiuni
+          {t('Tabla de misiuni')}
         </h2>
         <Button onClick={() => setDialog({ kind: 'create' })} disabled={!online}>
-          + Misiune nouă
+          {t('+ Misiune nouă')}
         </Button>
       </div>
 
@@ -124,34 +125,34 @@ export function QuestLog() {
 
       {active.isPending ? (
         <p role="status" className="font-display text-muted">
-          Se aprind torțele…
+          {t('Se aprind torțele…')}
         </p>
       ) : active.isError ? (
         <p role="alert" className="text-blood">
-          Misiunile nu s-au putut încărca.{' '}
+          {t('Misiunile nu s-au putut încărca.')}{' '}
           <button type="button" className="underline" onClick={() => void active.refetch()}>
-            Încearcă din nou
+            {t('Încearcă din nou')}
           </button>
         </p>
       ) : items.length === 0 ? (
         <div className="panel border-dashed p-10 text-center">
-          <p className="font-display text-xl text-gold">Tabla e goală</p>
+          <p className="font-display text-xl text-gold">{t('Tabla e goală')}</p>
           <p className="mt-3 text-muted">
-            Scrie o misiune cu termen și dificultate. Îndeplinește-o la timp ca să câștigi experiență și aur și să-ți ții seria.
+            {t('Scrie o misiune cu termen și dificultate. Îndeplinește-o la timp ca să câștigi experiență și aur și să-ți ții seria.')}
           </p>
           <Button className="mt-5" onClick={() => setDialog({ kind: 'create' })}>
-            Prima misiune
+            {t('Prima misiune')}
           </Button>
         </div>
       ) : (
         <>
           {overdue.length > 0 && (
-            <TaskGroup title="☠ Monștri" count={overdue.length} tone="text-blood" hint="Misiuni ratate care te-au rănit. Le poți termina și acum, pentru 25% experiență.">
+            <TaskGroup title={t('☠ Monștri')} count={overdue.length} tone="text-blood" hint={t('Misiuni ratate care te-au rănit. Le poți termina și acum, pentru 25% experiență.')}>
               {overdue.map(card)}
             </TaskGroup>
           )}
           {upcoming.length > 0 && (
-            <TaskGroup title="⚔ Misiuni în curs" count={upcoming.length} tone="text-ink">
+            <TaskGroup title={t('⚔ Misiuni în curs')} count={upcoming.length} tone="text-ink">
               {upcoming.map(card)}
             </TaskGroup>
           )}
@@ -161,7 +162,7 @@ export function QuestLog() {
       {completed.length > 0 && (
         <details>
           <summary className="flex min-h-11 cursor-pointer items-center font-display font-bold text-heal">
-            ✓ Îndeplinite ({completed.length})
+            {t('✓ Îndeplinite (')}{completed.length})
           </summary>
           <ul className="mt-2 space-y-3">{completed.map(card)}</ul>
         </details>
@@ -169,7 +170,7 @@ export function QuestLog() {
       {cancelled.length > 0 && (
         <details>
           <summary className="flex min-h-11 cursor-pointer items-center font-display font-bold text-muted">
-            ✕ Abandonate ({cancelled.length})
+            {t('✕ Abandonate (')}{cancelled.length})
           </summary>
           <ul className="mt-2 space-y-3">{cancelled.map(card)}</ul>
         </details>
@@ -177,7 +178,7 @@ export function QuestLog() {
 
       <Modal
         open={dialog?.kind === 'create' || dialog?.kind === 'edit'}
-        title={dialog?.kind === 'edit' ? 'Rescrie misiunea' : 'Misiune nouă'}
+        title={dialog?.kind === 'edit' ? t('Rescrie misiunea') : t('Misiune nouă')}
         onClose={() => setDialog(null)}
       >
         {(dialog?.kind === 'create' || dialog?.kind === 'edit') && (
@@ -195,18 +196,18 @@ export function QuestLog() {
         )}
       </Modal>
 
-      <Modal open={dialog?.kind === 'delete'} title="Arzi sulul misiunii?" onClose={() => setDialog(null)}>
+      <Modal open={dialog?.kind === 'delete'} title={t('Arzi sulul misiunii?')} onClose={() => setDialog(null)}>
         {dialog?.kind === 'delete' && (
           <>
             <p className="text-ink">
-              „{dialog.task.title}” se șterge definitiv. XP-ul deja primit rămâne, iar în Istoric se păstrează doar titlul.
+              „{dialog.task.title}{t('” se șterge definitiv. XP-ul deja primit rămâne, iar în Istoric se păstrează doar titlul.')}
             </p>
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setDialog(null)}>
-                Renunță
+                {t('Renunță')}
               </Button>
               <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(dialog.task)}>
-                Șterge
+                {t('Șterge')}
               </Button>
             </div>
           </>
@@ -215,7 +216,7 @@ export function QuestLog() {
 
       {undo?.undoAvailableUntil && (
         <UndoToast
-          message={`„${undo.title}” îndeplinită!`}
+          message={t('„{0}” îndeplinită!', undo.title)}
           until={undo.undoAvailableUntil}
           onExpire={() => setUndo(null)}
           onUndo={() => {

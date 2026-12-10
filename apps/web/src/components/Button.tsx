@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react';
+import { t } from '../lib/i18n';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -21,7 +22,7 @@ export function Button({ variant = 'primary', loading = false, disabled, classNa
       className={`inline-flex min-h-11 items-center justify-center rounded-[3px] border-2 px-4 py-2 font-display text-sm font-bold tracking-wider uppercase transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...rest}
     >
-      {loading ? 'Se încarcă…' : children}
+      {loading ? t('Se încarcă…') : children}
     </button>
   );
 }

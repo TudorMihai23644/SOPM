@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { t } from '../lib/i18n';
 
 interface UndoToastProps {
   message: string;
@@ -30,7 +31,7 @@ export function UndoToast({ message, until, onUndo, onExpire }: UndoToastProps) 
         onClick={onUndo}
         className="min-h-11 shrink-0 rounded-[3px] border-2 border-line px-3 font-display text-sm font-bold tracking-wider text-gold uppercase hover:border-gold"
       >
-        Anulează · {seconds}s
+        {t('Anulează ·')}{' '}{seconds}{t('s')}
       </button>
     </div>
   );

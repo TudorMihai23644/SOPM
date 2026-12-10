@@ -26,6 +26,7 @@ import type {
   TaskStatus,
   UpdateTaskInput,
 } from '@deadlinehero/shared';
+import { t } from './i18n';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
 
@@ -35,7 +36,8 @@ export class ApiRequestError extends Error {
     readonly status: number,
     readonly body: ApiError,
   ) {
-    super(body.message);
+    // Mesajul serverului e în română; se traduce aici dacă interfața e în engleză.
+    super(t(body.message));
   }
 }
 
@@ -61,7 +63,7 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(`${BASE_URL}${path}`, { ...init, headers, credentials: 'include' });
   } catch {
-    throw new ApiRequestError(0, { code: 'NETWORK_ERROR', message: 'Serverul nu răspunde. Verificați conexiunea.' });
+    throw new ApiRequestError(0, { code: 'NETWORK_ERROR', message: t('Serverul nu răspunde. Verificați conexiunea.') });
   }
 
   if (response.status === 204) return undefined as T;
@@ -70,7 +72,7 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
     const error =
       body && typeof body === 'object' && 'code' in body
         ? (body as ApiError)
-        : { code: 'HTTP_ERROR', message: `Eroare ${response.status}` };
+        : { code: 'HTTP_ERROR', message: t('Eroare {0}', response.status) };
     throw new ApiRequestError(response.status, error);
   }
   return body as T;

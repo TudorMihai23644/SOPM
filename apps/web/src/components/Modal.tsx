@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { t } from '../lib/i18n';
 
 interface ModalProps {
   open: boolean;
@@ -35,7 +36,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
             <button
               type="button"
               onClick={onClose}
-              aria-label="Închide"
+              aria-label={t('Închide')}
               className="-m-2 inline-flex h-11 w-11 items-center justify-center rounded-[3px] text-muted hover:text-gold"
             >
               ✕

@@ -18,6 +18,7 @@ import { useAuth } from '../src/lib/auth';
 import { validate } from '../src/lib/form';
 import { defaultDeadline } from '../src/lib/queries';
 import { radius, space, TOUCH, useTheme } from '../src/lib/theme';
+import { t } from '../src/lib/i18n';
 
 /** Un Shared Quest: aceleași câmpuri ca o misiune, plus participanții (implicit toată echipa). */
 export default function NewQuestScreen() {
@@ -42,8 +43,8 @@ export default function NewQuestScreen() {
   if (!team.data?.team || members.length < TEAM_MIN_MEMBERS_FOR_QUESTS) {
     return (
       <Screen edges={['bottom']}>
-        <Notice tone="gold" message="E nevoie de o echipă cu cel puțin 2 membri." />
-        <Button title="Înapoi" onPress={() => router.back()} />
+        <Notice tone="gold" message={t('E nevoie de o echipă cu cel puțin 2 membri.')} />
+        <Button title={t('Înapoi')} onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -68,7 +69,7 @@ export default function NewQuestScreen() {
     };
     const { errors: clientErrors } = validate(createQuestSchema, input);
     if (values.deadline.getTime() < Date.now() + DEFAULT_GAME_CONFIG.minDeadlineLeadSeconds * 1000) {
-      clientErrors.deadlineAt ??= 'Termenul trebuie să fie în viitor';
+      clientErrors.deadlineAt ??= t('Termenul trebuie să fie în viitor');
     }
     setErrors(clientErrors);
     if (Object.keys(clientErrors).length > 0) return;
@@ -89,16 +90,16 @@ export default function NewQuestScreen() {
       <Screen edges={['bottom']}>
         <FormError message={errors.form} />
         <Field
-          label="Titlu"
+          label={t('Titlu')}
           value={values.title}
           error={errors.title}
           maxLength={120}
           autoFocus
-          placeholder="Ex.: Prezentarea finală"
+          placeholder={t('Ex.: Prezentarea finală')}
           onChangeText={(title) => setValues({ ...values, title })}
         />
         <Field
-          label="Descriere (opțional)"
+          label={t('Descriere (opțional)')}
           value={values.description}
           error={errors.description}
           maxLength={2000}
@@ -109,7 +110,7 @@ export default function NewQuestScreen() {
         <DifficultyPicker value={values.difficulty} error={errors.difficulty} onChange={(difficulty) => setValues({ ...values, difficulty })} />
 
         <View style={{ gap: space.xs }}>
-          <Label>Participanți</Label>
+          <Label>{t('Participanți')}</Label>
           {members.map((m) => {
             const checked = participantIds.includes(m.userId);
             return (
@@ -134,7 +135,7 @@ export default function NewQuestScreen() {
                   {m.nickname}
                   {m.userId === meId ? ' (tu)' : ''}
                 </Text>
-                <Text style={{ color: colors.muted }}>nivelul {m.level}</Text>
+                <Text style={{ color: colors.muted }}>{t('nivelul')}{' '}{m.level}</Text>
               </Pressable>
             );
           })}
@@ -142,11 +143,10 @@ export default function NewQuestScreen() {
         </View>
 
         <Body muted>
-          Fiecare primește {base.xp} XP după validarea unui coleg. Dacă toți termină la timp: încă +{bonus} XP de fiecare și aur în
-          seiful echipei.
+          {t('Fiecare primește')}{' '}{base.xp}{' '}{t('XP după validarea unui coleg. Dacă toți termină la timp: încă +')}{bonus}{' '}{t('XP de fiecare și aur în seiful echipei.')}
         </Body>
-        <Button title="Lansează quest-ul" loading={busy} onPress={() => void submit()} />
-        <Button title="Renunță" variant="ghost" onPress={() => router.back()} />
+        <Button title={t('Lansează quest-ul')} loading={busy} onPress={() => void submit()} />
+        <Button title={t('Renunță')} variant="ghost" onPress={() => router.back()} />
       </Screen>
     </KeyboardAvoidingView>
   );

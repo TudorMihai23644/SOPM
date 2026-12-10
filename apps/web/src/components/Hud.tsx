@@ -9,6 +9,7 @@ import { Orb } from './Orb';
 import { AchievementBadges } from './Achievements';
 import { HeroPortrait, moodForHp } from './Portrait';
 import { StatBar } from './StatBar';
+import { t } from '../lib/i18n';
 
 // Scena 3D (Three.js) se încarcă separat, după restul paginii.
 const HeroScene = lazy(() => import('../scene/HeroScene'));
@@ -43,7 +44,7 @@ export function Hud({ me }: { me: MeDto }) {
       fx.hit();
     } else if (lostHp > 0) {
       emitScene({ type: 'hit' });
-      fx.float(`−${lostHp} viață`, 'damage');
+      fx.float(t('−{0} viață', lostHp), 'damage');
       fx.sfx('damage');
       fx.hit();
     }
@@ -64,12 +65,12 @@ export function Hud({ me }: { me: MeDto }) {
   );
 
   return (
-    <section aria-label="Starea eroului" className={`panel panel-ornate overflow-hidden ${shaking && !show3d ? 'animate-shake border-blood' : ''}`}>
+    <section aria-label={t('Starea eroului')} className={`panel panel-ornate overflow-hidden ${shaking && !show3d ? 'animate-shake border-blood' : ''}`}>
       <div className="relative h-60 border-b-2 border-line sm:h-72">
         {show3d ? <Suspense fallback={portrait}>{<HeroScene enemies={enemies} />}</Suspense> : portrait}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-2 sm:p-3">
-          <Orb label="Viață" value={me.hp} max={me.hpMax} kind="life" compact />
-          <Orb label="Stamina" value={me.staminaMax - me.staminaUsed} max={me.staminaMax} kind="stamina" compact />
+          <Orb label={t('Viață')} value={me.hp} max={me.hpMax} kind="life" compact />
+          <Orb label={t('Stamina')} value={me.staminaMax - me.staminaUsed} max={me.staminaMax} kind="stamina" compact />
         </div>
       </div>
 
@@ -78,7 +79,7 @@ export function Hud({ me }: { me: MeDto }) {
           <p className="font-display text-xl font-bold break-all text-ink">
             {me.nickname}
             {badge && (
-              <span className="ml-2 text-base" title={badge.name} aria-label={`Insignă: ${badge.name}`}>
+              <span className="ml-2 text-base" title={t(badge.name)} aria-label={t('Insignă: {0}', t(badge.name))}>
                 {badge.icon}
               </span>
             )}
@@ -89,19 +90,19 @@ export function Hud({ me }: { me: MeDto }) {
             )}
           </p>
           <p className="font-display text-sm text-gold">
-            Nivelul {me.level} <span className="text-muted">·</span>{' '}
-            <span aria-label={`${me.coins} monede de aur`}>◈ {me.coins} aur</span>
+            {t('Nivelul')}{' '}{me.level} <span className="text-muted">·</span>{' '}
+            <span aria-label={t('{0} monede de aur', me.coins)}>◈ {me.coins}{' '}{t('aur')}</span>
           </p>
         </div>
         <div className="min-w-0 flex-1 space-y-2">
-          <StatBar label={`Experiență · nivelul ${me.level + 1}`} value={me.xpInLevel} max={me.xpToNextLevel} color="xp" />
+          <StatBar label={t('Experiență · nivelul {0}', me.level + 1)} value={me.xpInLevel} max={me.xpToNextLevel} color="xp" />
           <p
             className={`font-display text-sm font-bold ${me.comboMultiplier > 1 ? 'glow-ember text-ember' : 'text-muted'}`}
-            title="Seria: +5% experiență pentru fiecare zi la rând cu cel puțin o misiune terminată la timp (maximum ×1,5)"
+            title={t('Seria: +5% experiență pentru fiecare zi la rând cu cel puțin o misiune terminată la timp (maximum ×1,5)')}
           >
-            🔥 Serie {me.streakDays} {me.streakDays === 1 ? 'zi' : 'zile'} · bonus ×{me.comboMultiplier.toFixed(2)}
+            {t('🔥 Serie')}{' '}{me.streakDays} {me.streakDays === 1 ? 'zi' : 'zile'}{' '}{t('· bonus ×')}{me.comboMultiplier.toFixed(2)}
             {me.streakFreezes > 0 && (
-              <span className="ml-2 text-mana" title="Streak Freeze: păstrează seria o zi fără misiuni">
+              <span className="ml-2 text-mana" title={t('Streak Freeze: păstrează seria o zi fără misiuni')}>
                 🧊 ×{me.streakFreezes}
               </span>
             )}

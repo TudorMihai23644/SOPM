@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './lib/auth';
 import { FxProvider } from './lib/fx';
+import { LocaleProvider } from './lib/i18n';
 import { CACHE_MAX_AGE, persistOptions } from './lib/offline';
 import './index.css';
 
@@ -20,7 +21,9 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <FxProvider>
           <AuthProvider>
-            <App />
+            <LocaleProvider>
+              <App />
+            </LocaleProvider>
           </AuthProvider>
         </FxProvider>
       </BrowserRouter>

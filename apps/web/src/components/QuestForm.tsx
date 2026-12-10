@@ -12,6 +12,7 @@ import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
 import { fromLocalInput, toLocalInput } from '../lib/time';
 import { Button } from './Button';
 import { TextField } from './TextField';
+import { t } from '../lib/i18n';
 
 interface QuestFormProps {
   members: TeamMemberDto[];
@@ -57,7 +58,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
     };
     const { data, errors: clientErrors } = validate(createQuestSchema, payload);
     if (data && new Date(payload.deadlineAt).getTime() < Date.now() + DEFAULT_GAME_CONFIG.minDeadlineLeadSeconds * 1000) {
-      clientErrors.deadlineAt = 'Termenul trebuie să fie în viitor';
+      clientErrors.deadlineAt = t('Termenul trebuie să fie în viitor');
     }
     setErrors(clientErrors);
     if (!data || Object.keys(clientErrors).length > 0) return;
@@ -83,7 +84,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
         </p>
       )}
       <TextField
-        label="Titlu"
+        label={t('Titlu')}
         value={values.title}
         maxLength={120}
         error={errors.title}
@@ -91,7 +92,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
         onChange={(e) => setValues({ ...values, title: e.target.value })}
       />
       <TextField
-        label="Termen"
+        label={t('Termen')}
         type="datetime-local"
         value={values.deadline}
         error={errors.deadlineAt}
@@ -99,7 +100,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
       />
 
       <fieldset>
-        <legend className="mb-1.5 font-display text-xs font-bold tracking-wider text-muted uppercase">Dificultate</legend>
+        <legend className="mb-1.5 font-display text-xs font-bold tracking-wider text-muted uppercase">{t('Dificultate')}</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {DIFFICULTIES.map((difficulty) => (
             <label
@@ -115,19 +116,18 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
                 onChange={() => setValues({ ...values, difficulty })}
                 className="accent-[#d9ab4a]"
               />
-              {DIFFICULTY_LABELS[difficulty]}
+              {t(DIFFICULTY_LABELS[difficulty])}
             </label>
           ))}
         </div>
         <p className="mt-1.5 text-sm text-muted">
-          Fiecare primește +{base.xp} XP la validare; dacă toți termină la timp, încă +{bonus} XP bonus de grup, iar seiful
-          echipei crește cu ◈ {base.coins}.
+          {t('Fiecare primește +')}{base.xp}{' '}{t('XP la validare; dacă toți termină la timp, încă +')}{bonus}{' '}{t('XP bonus de grup, iar seiful echipei crește cu ◈')}{' '}{base.coins}.
         </p>
       </fieldset>
 
       <fieldset>
         <legend className="mb-1.5 font-display text-xs font-bold tracking-wider text-muted uppercase">
-          Participanți (cel puțin 2)
+          {t('Participanți (cel puțin 2)')}
         </legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {members.map((m) => (
@@ -139,7 +139,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
                 className="h-4 w-4 accent-[#d9ab4a]"
               />
               <span className="font-bold">{m.nickname}</span>
-              <span className="text-sm text-muted">nv. {m.level}</span>
+              <span className="text-sm text-muted">{t('nv.')}{' '}{m.level}</span>
             </label>
           ))}
         </div>
@@ -148,7 +148,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
 
       <div className="space-y-1.5">
         <label htmlFor={descriptionId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
-          Descriere <span className="font-normal normal-case">(opțional)</span>
+          {t('Descriere')}{' '}<span className="font-normal normal-case">{t('(opțional)')}</span>
         </label>
         <textarea
           id={descriptionId}
@@ -162,10 +162,10 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Renunță
+          {t('Renunță')}
         </Button>
         <Button type="submit" loading={submitting}>
-          Lansează quest-ul
+          {t('Lansează quest-ul')}
         </Button>
       </div>
     </form>

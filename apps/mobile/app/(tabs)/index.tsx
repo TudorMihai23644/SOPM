@@ -12,6 +12,7 @@ import { useOnline } from '../../src/lib/offline';
 import { useAuth } from '../../src/lib/auth';
 import { ACTIVE_TASKS_KEY, refreshTaskData } from '../../src/lib/queries';
 import { space, TOUCH, useTheme } from '../../src/lib/theme';
+import { t } from '../../src/lib/i18n';
 
 function Group({ title, color, hint, children }: { title: string; color: string; hint?: string; children: ReactNode }) {
   return (
@@ -68,7 +69,7 @@ export default function QuestLogScreen() {
   const refresh = useCallback(() => refreshTaskData(queryClient), [queryClient]);
 
   const onResult = ({ user }: TaskActionResponse) => queryClient.setQueryData<MeDto>(['me'], user);
-  const onError = (err: unknown) => setError(err instanceof ApiRequestError ? err.message : 'Acțiunea nu a reușit.');
+  const onError = (err: unknown) => setError(err instanceof ApiRequestError ? err.message : t('Acțiunea nu a reușit.'));
 
   const complete = useMutation({
     mutationFn: (task: TaskDto) => api.tasks.complete(task.id),
@@ -96,7 +97,7 @@ export default function QuestLogScreen() {
   });
   const remove = useMutation({
     mutationFn: (task: TaskDto) => api.tasks.remove(task.id),
-    onError: (err) => setError(err instanceof ApiRequestError ? err.message : 'Ștergerea nu a reușit.'),
+    onError: (err) => setError(err instanceof ApiRequestError ? err.message : t('Ștergerea nu a reușit.')),
     onSettled: refresh,
   });
 
@@ -123,59 +124,59 @@ export default function QuestLogScreen() {
         {me.data && <Hud me={me.data} />}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
-          <Title>Tabla de misiuni</Title>
+          <Title>{t('Tabla de misiuni')}</Title>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Button
-              title="⏱ Focus"
+              title={t('⏱ Focus')}
               variant="secondary"
               disabled={!online}
               onPress={() => router.push('/focus')}
-              accessibilityLabel="Mod Focus"
+              accessibilityLabel={t('Mod Focus')}
             />
-            <Button title="+ Nouă" disabled={!online} onPress={() => router.push('/task')} accessibilityLabel="Misiune nouă" />
+            <Button title={t('+ Nouă')} disabled={!online} onPress={() => router.push('/task')} accessibilityLabel={t('Misiune nouă')} />
           </View>
         </View>
 
         <FormError message={error ?? undefined} />
 
         {active.isPending ? (
-          <Loading text="Se aprind torțele…" />
+          <Loading text={t('Se aprind torțele…')} />
         ) : active.isError ? (
-          <Empty text="Misiunile nu s-au putut încărca." action={<Button title="Încearcă din nou" onPress={() => void active.refetch()} />} />
+          <Empty text={t('Misiunile nu s-au putut încărca.')} action={<Button title={t('Încearcă din nou')} onPress={() => void active.refetch()} />} />
         ) : items.length === 0 ? (
           <Empty
-            text="Tabla e goală. Scrie o misiune cu termen și dificultate și îndeplinește-o la timp ca să câștigi experiență și aur."
-            action={<Button title="Prima misiune" onPress={() => router.push('/task')} />}
+            text={t('Tabla e goală. Scrie o misiune cu termen și dificultate și îndeplinește-o la timp ca să câștigi experiență și aur.')}
+            action={<Button title={t('Prima misiune')} onPress={() => router.push('/task')} />}
           />
         ) : (
           <>
             {overdue.length > 0 && (
               <Group
-                title={`☠ Monștri (${overdue.length})`}
+                title={t('☠ Monștri ({0})', overdue.length)}
                 color={colors.blood}
-                hint="Misiuni ratate care te-au rănit. Le poți termina și acum, pentru 25% experiență."
+                hint={t('Misiuni ratate care te-au rănit. Le poți termina și acum, pentru 25% experiență.')}
               >
                 {overdue.map(row)}
               </Group>
             )}
             {upcoming.length > 0 && (
-              <Group title={`⚔ În curs (${upcoming.length})`} color={colors.ink}>
+              <Group title={t('⚔ În curs ({0})', upcoming.length)} color={colors.ink}>
                 {upcoming.map(row)}
               </Group>
             )}
             <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>
-              Glisează la dreapta pentru Completă, la stânga pentru Anulează sau Șterge.
+              {t('Glisează la dreapta pentru Completă, la stânga pentru Anulează sau Șterge.')}
             </Text>
           </>
         )}
 
         {completed.length > 0 && (
-          <Collapsible title={`✓ Îndeplinite (${completed.length})`} color={colors.heal}>
+          <Collapsible title={t('✓ Îndeplinite ({0})', completed.length)} color={colors.heal}>
             {completed.map(row)}
           </Collapsible>
         )}
         {cancelled.length > 0 && (
-          <Collapsible title={`✕ Abandonate (${cancelled.length})`} color={colors.muted}>
+          <Collapsible title={t('✕ Abandonate ({0})', cancelled.length)} color={colors.muted}>
             {cancelled.map(row)}
           </Collapsible>
         )}

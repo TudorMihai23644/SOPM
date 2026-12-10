@@ -7,6 +7,7 @@ import { fieldErrors } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth';
 import { validate } from '../src/lib/form';
 import { space } from '../src/lib/theme';
+import { t } from '../src/lib/i18n';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -33,12 +34,12 @@ export default function LoginScreen() {
         <Text importantForAccessibility="no" style={{ fontSize: 56, textAlign: 'center', marginTop: space.xl }}>
           ⚔
         </Text>
-        <Title size={30}>DeadlineHero</Title>
-        <Body muted>Termenele tale devin misiuni. Termină-le la timp ca să câștigi experiență și aur.</Body>
+        <Title size={30}>{t('DeadlineHero')}</Title>
+        <Body muted>{t('Termenele tale devin misiuni. Termină-le la timp ca să câștigi experiență și aur.')}</Body>
         <Card>
           <FormError message={errors.form} />
           <Field
-            label="Email"
+            label={t('Email')}
             value={values.email}
             error={errors.email}
             autoCapitalize="none"
@@ -47,7 +48,7 @@ export default function LoginScreen() {
             onChangeText={(email) => setValues({ ...values, email })}
           />
           <Field
-            label="Parolă"
+            label={t('Parolă')}
             value={values.password}
             error={errors.password}
             secureTextEntry
@@ -55,10 +56,10 @@ export default function LoginScreen() {
             onChangeText={(password) => setValues({ ...values, password })}
             onSubmitEditing={() => void submit()}
           />
-          <Button title="Intră în joc" loading={busy} onPress={() => void submit()} />
-          <Button title="Ai uitat parola?" variant="ghost" onPress={() => router.push('/forgot')} />
+          <Button title={t('Intră în joc')} loading={busy} onPress={() => void submit()} />
+          <Button title={t('Ai uitat parola?')} variant="ghost" onPress={() => router.push('/forgot')} />
         </Card>
-        <Button title="Creează un cont nou" variant="secondary" onPress={() => router.push('/register')} />
+        <Button title={t('Creează un cont nou')} variant="secondary" onPress={() => router.push('/register')} />
       </Screen>
     </KeyboardAvoidingView>
   );

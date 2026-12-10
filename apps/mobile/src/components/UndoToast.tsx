@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { font, radius, space, useTheme } from '../lib/theme';
 import { Button } from './ui';
+import { t } from '../lib/i18n';
 
 export interface UndoState {
   taskId: string;
@@ -13,13 +14,13 @@ export interface UndoState {
 }
 
 function rewardText(reward?: RewardDto): string {
-  if (!reward) return 'Activitate completă';
-  if (reward.tooFast) return 'Prea rapid: fără recompensă (sub 60 s)';
-  const parts = [`+${reward.xp} XP`];
+  if (!reward) return t('Activitate completă');
+  if (reward.tooFast) return t('Prea rapid: fără recompensă (sub 60 s)');
+  const parts = [t('+{0} XP', reward.xp)];
   if (reward.coins > 0) parts.push(`◈ +${reward.coins}`);
   if (reward.hp > 0) parts.push(`+${reward.hp} HP`);
-  if (reward.levelsGained > 0) parts.push(`Nivelul ${reward.level}!`);
-  if (reward.staminaCapped) parts.push('plafon Stamina');
+  if (reward.levelsGained > 0) parts.push(t('Nivelul {0}!', reward.level));
+  if (reward.staminaCapped) parts.push(t('plafon Stamina'));
   return parts.join('  ');
 }
 
@@ -63,7 +64,7 @@ export function UndoToast({ state, onUndo, onExpire, animate }: { state: UndoSta
         </Text>
         <Text style={[font.label, { color: colors.gold, fontSize: 13 }]}>{rewardText(state.reward)}</Text>
       </View>
-      <Button title={`Anulează (${Math.max(0, left)})`} variant="secondary" onPress={onUndo} />
+      <Button title={t('Anulează ({0})', Math.max(0, left))} variant="secondary" onPress={onUndo} />
     </Animated.View>
   );
 }

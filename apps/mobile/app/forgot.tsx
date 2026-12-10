@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Body, Button, Card, Field, FormError, Notice, Screen } from '../src/components/ui';
 import { api, fieldErrors } from '../src/lib/api';
 import { validate } from '../src/lib/form';
+import { t } from '../src/lib/i18n';
 
 export default function ForgotScreen() {
   const [email, setEmail] = useState('');
@@ -28,24 +29,24 @@ export default function ForgotScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <Body muted>Îți trimitem un link de resetare, valabil 30 de minute. Îl deschizi în browser și alegi o parolă nouă.</Body>
+      <Body muted>{t('Îți trimitem un link de resetare, valabil 30 de minute. Îl deschizi în browser și alegi o parolă nouă.')}</Body>
       {sent ? (
         <>
-          <Notice message={`Dacă există un cont cu adresa ${email}, linkul e pe drum.`} />
-          <Button title="Înapoi la autentificare" onPress={() => router.back()} />
+          <Notice message={t('Dacă există un cont cu adresa {0}, linkul e pe drum.', email)} />
+          <Button title={t('Înapoi la autentificare')} onPress={() => router.back()} />
         </>
       ) : (
         <Card>
           <FormError message={errors.form} />
           <Field
-            label="Email"
+            label={t('Email')}
             value={email}
             error={errors.email}
             autoCapitalize="none"
             keyboardType="email-address"
             onChangeText={setEmail}
           />
-          <Button title="Trimite linkul" loading={busy} onPress={() => void submit()} />
+          <Button title={t('Trimite linkul')} loading={busy} onPress={() => void submit()} />
         </Card>
       )}
     </Screen>

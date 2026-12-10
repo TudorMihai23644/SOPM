@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
 import { api } from '../lib/api';
 import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
+import { t } from '../lib/i18n';
 
 function Alert({ message }: { message?: string }) {
   return message ? (
@@ -18,7 +19,7 @@ function Alert({ message }: { message?: string }) {
 const backToLogin = (
   <p className="mt-6 text-center text-sm text-muted">
     <Link to="/autentificare" className="font-bold text-gold hover:underline">
-      ← Înapoi la autentificare
+      {t('← Înapoi la autentificare')}
     </Link>
   </p>
 );
@@ -46,17 +47,17 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Ai uitat parola?" subtitle="Îți trimitem un link de resetare, valabil 30 de minute.">
+    <AuthLayout title={t('Ai uitat parola?')} subtitle={t('Îți trimitem un link de resetare, valabil 30 de minute.')}>
       {sent ? (
         <p role="status" className="text-center">
-          Dacă există un cont cu adresa <strong>{email}</strong>, linkul de resetare e pe drum. Verifică și folderul Spam.
+          {t('Dacă există un cont cu adresa')}{' '}<strong>{email}</strong>{t(', linkul de resetare e pe drum. Verifică și folderul Spam.')}
         </p>
       ) : (
         <form className="space-y-4" onSubmit={onSubmit} noValidate>
           <Alert message={errors.form} />
-          <TextField label="Email" type="email" autoComplete="email" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+          <TextField label={t('Email')} type="email" autoComplete="email" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
           <Button type="submit" className="w-full" loading={busy}>
-            Trimite linkul
+            {t('Trimite linkul')}
           </Button>
         </form>
       )}
@@ -90,19 +91,19 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Parolă nouă" subtitle="Alege o parolă de cel puțin 10 caractere.">
+    <AuthLayout title={t('Parolă nouă')} subtitle={t('Alege o parolă de cel puțin 10 caractere.')}>
       {done ? (
         <div role="status" className="space-y-4 text-center">
-          <p>Parola a fost schimbată. Toate sesiunile vechi au fost închise.</p>
+          <p>{t('Parola a fost schimbată. Toate sesiunile vechi au fost închise.')}</p>
           <Link to="/autentificare" className="font-bold text-gold hover:underline">
-            Intră în cont →
+            {t('Intră în cont →')}
           </Link>
         </div>
       ) : (
         <form className="space-y-4" onSubmit={onSubmit} noValidate>
-          <Alert message={errors.form ?? (token ? undefined : 'Linkul de resetare nu este valid.')} />
+          <Alert message={errors.form ?? (token ? undefined : t('Linkul de resetare nu este valid.'))} />
           <TextField
-            label="Parola nouă"
+            label={t('Parola nouă')}
             type="password"
             autoComplete="new-password"
             value={newPassword}
@@ -110,7 +111,7 @@ export function ResetPasswordPage() {
             onChange={(e) => setNewPassword(e.target.value)}
           />
           <Button type="submit" className="w-full" loading={busy} disabled={!token}>
-            Salvează parola
+            {t('Salvează parola')}
           </Button>
         </form>
       )}

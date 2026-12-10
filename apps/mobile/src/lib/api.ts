@@ -28,6 +28,7 @@ import {
   type UpdateSubtaskInput,
   type UpdateTaskInput,
 } from '@deadlinehero/shared';
+import { t } from './i18n';
 import * as SecureStore from 'expo-secure-store';
 import { API_URL } from './config';
 
@@ -37,7 +38,8 @@ export class ApiRequestError extends Error {
     readonly status: number,
     readonly body: ApiError,
   ) {
-    super(body.message);
+    // Mesajul serverului e în română; se traduce aici dacă interfața e în engleză.
+    super(t(body.message));
   }
 }
 
@@ -71,7 +73,7 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new ApiRequestError(0, {
       code: 'NETWORK_ERROR',
-      message: 'Serverul nu răspunde. Verifică dacă telefonul și calculatorul sunt în aceeași rețea.',
+      message: t('Serverul nu răspunde. Verifică dacă telefonul și calculatorul sunt în aceeași rețea.'),
     });
   }
 
@@ -81,7 +83,7 @@ async function send<T>(path: string, init: RequestInit = {}): Promise<T> {
     const error =
       body && typeof body === 'object' && 'code' in body
         ? (body as ApiError)
-        : { code: 'HTTP_ERROR', message: `Eroare ${response.status}` };
+        : { code: 'HTTP_ERROR', message: t('Eroare {0}', response.status) };
     throw new ApiRequestError(response.status, error);
   }
   return body as T;
@@ -102,7 +104,7 @@ async function clearSession(): Promise<void> {
 export function refreshSession(): Promise<AuthResponse> {
   refreshInFlight ??= (async () => {
     const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
-    if (!refreshToken) throw new ApiRequestError(401, { code: 'INVALID_SESSION', message: 'Nu există o sesiune salvată.' });
+    if (!refreshToken) throw new ApiRequestError(401, { code: 'INVALID_SESSION', message: t('Nu există o sesiune salvată.') });
     try {
       return await startSession(await send<AuthResponse>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken }) }));
     } catch (error) {
@@ -222,9 +224,9 @@ export const api = {
 
 /** Primul mesaj de eroare pentru fiecare câmp, ca pe web. */
 export function fieldErrors(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiRequestError)) return { form: 'A apărut o eroare neașteptată.' };
+  if (!(error instanceof ApiRequestError)) return { form: t('A apărut o eroare neașteptată.') };
   const { message, details } = error.body;
-  if (details?.length) return Object.fromEntries(details.map((d) => [d.path || 'form', d.message]));
+  if (details?.length) return Object.fromEntries(details.map((d) => [d.path || 'form', t(d.message)]));
   const byCode: Record<string, string> = { EMAIL_TAKEN: 'email', NICKNAME_TAKEN: 'nickname' };
-  return { [byCode[error.body.code] ?? 'form']: message };
+  return { [byCode[error.body.code] ?? 'form']: t(message) };
 }

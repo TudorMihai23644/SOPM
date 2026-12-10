@@ -1,5 +1,6 @@
 import { shopItem, type Equipped } from '@deadlinehero/shared';
 import { useId } from 'react';
+import { t } from '../lib/i18n';
 
 /** Ilustrații vectoriale pentru erou și monștri (fără pixel art). */
 
@@ -35,12 +36,12 @@ export function HeroPortrait({ mood, size = 96, equipped }: { mood: HeroMood; si
   const gold = equipped?.body === 'body-gold';
   const horns = equipped?.head === 'head-horns';
   const worn = [equipped?.head, equipped?.body, equipped?.accessory, equipped?.background]
-    .map((itemId) => (itemId ? shopItem(itemId)?.name : null))
+    .map((itemId) => (itemId ? t(shopItem(itemId)?.name) : null))
     .filter(Boolean);
 
   return (
     <figure className="flex flex-col items-center gap-1">
-      <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label={worn.length ? `${m.label}, cu ${worn.join(', ')}` : m.label}>
+      <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label={worn.length ? t('{0}, cu {1}', t(m.label), worn.join(', ')) : t(m.label)}>
         <defs>
           <radialGradient id={`${id}-bg`} cx="50%" cy="40%" r="60%">
             <stop offset="0%" stopColor={bgInner} />
@@ -167,7 +168,7 @@ export function HeroPortrait({ mood, size = 96, equipped }: { mood: HeroMood; si
         )}
       </svg>
       <figcaption className={`font-display text-xs font-bold tracking-wider uppercase ${fallen ? 'text-blood' : 'text-muted'}`}>
-        {m.caption}
+        {t(m.caption)}
       </figcaption>
     </figure>
   );

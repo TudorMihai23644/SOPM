@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
 import { useAuth } from '../lib/auth';
 import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
+import { t } from '../lib/i18n';
 
 function browserTimezone(): string {
   try {
@@ -39,7 +40,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Un erou nou" subtitle="Îndeplinește-ți misiunile la timp, adună experiență și aur și nu-ți pierde viața.">
+    <AuthLayout title={t('Un erou nou')} subtitle={t('Îndeplinește-ți misiunile la timp, adună experiență și aur și nu-ți pierde viața.')}>
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         {errors.form && (
           <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
@@ -47,7 +48,7 @@ export function RegisterPage() {
           </p>
         )}
         <TextField
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           value={values.email}
@@ -55,30 +56,30 @@ export function RegisterPage() {
           onChange={(e) => setValues({ ...values, email: e.target.value })}
         />
         <TextField
-          label="Poreclă"
+          label={t('Poreclă')}
           autoComplete="username"
-          hint="3–20 caractere: litere, cifre și . _ -"
+          hint={t('3–20 caractere: litere, cifre și . _ -')}
           value={values.nickname}
           error={errors.nickname}
           onChange={(e) => setValues({ ...values, nickname: e.target.value })}
         />
         <TextField
-          label="Parolă"
+          label={t('Parolă')}
           type="password"
           autoComplete="new-password"
-          hint="Cel puțin 10 caractere"
+          hint={t('Cel puțin 10 caractere')}
           value={values.password}
           error={errors.password}
           onChange={(e) => setValues({ ...values, password: e.target.value })}
         />
         <Button type="submit" className="w-full" loading={submitting}>
-          Creează eroul
+          {t('Creează eroul')}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
-        Ai deja cont?{' '}
+        {t('Ai deja cont?')}{' '}
         <Link to="/autentificare" className="font-bold text-gold hover:underline">
-          Intră în cont
+          {t('Intră în cont')}
         </Link>
       </p>
     </AuthLayout>

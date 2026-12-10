@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { playSfx, type Sfx } from './sound';
+import { playSfx, type Sfx } from './sound';
+import { t } from './i18n';
 
 type Tone = 'xp' | 'coin' | 'hp' | 'damage' | 'combo' | 'info';
 
@@ -149,7 +150,7 @@ function OverlayScreen({ overlay, onClose }: { overlay: NonNullable<Overlay>; on
   return (
     <div
       role="alertdialog"
-      aria-label={levelUp ? `Nivel nou: ${overlay.level}` : 'Ai căzut'}
+      aria-label={levelUp ? t('Nivel nou: {0}', overlay.level) : t('Ai căzut')}
       onClick={onClose}
       className={`fixed inset-0 z-[60] flex cursor-pointer items-center justify-center px-4 ${
         levelUp ? 'bg-abyss/80' : 'bg-black/85'
@@ -162,25 +163,25 @@ function OverlayScreen({ overlay, onClose }: { overlay: NonNullable<Overlay>; on
               <span>◆</span>
             </p>
             <p className="glow-gold mt-4 animate-pop font-display text-4xl font-black tracking-wider text-gold uppercase sm:text-6xl">
-              Ai avansat
+              {t('Ai avansat')}
             </p>
-            <p className="mt-4 font-display text-2xl text-ink sm:text-3xl">Nivelul {overlay.level}</p>
+            <p className="mt-4 font-display text-2xl text-ink sm:text-3xl">{t('Nivelul')}{' '}{overlay.level}</p>
             <p className="mt-3 text-lg text-muted">
-              +{overlay.coins} <span className="text-gold">◈</span> aur
+              +{overlay.coins} <span className="text-gold">◈</span>{' '}{t('aur')}
             </p>
           </>
         ) : (
           <div className="border-y border-blood/40 bg-gradient-to-r from-transparent via-black to-transparent py-10">
             <p className="glow-blood animate-pop font-display text-5xl font-medium tracking-[0.15em] text-blood uppercase sm:text-7xl">
-              Ai căzut
+              {t('Ai căzut')}
             </p>
-            <p className="mt-6 text-lg text-ink">Viața ta a ajuns la zero.</p>
+            <p className="mt-6 text-lg text-ink">{t('Viața ta a ajuns la zero.')}</p>
             <p className="text-lg text-muted">
-              Ai pierdut <strong className="text-gold">{overlay.coinsLost} aur</strong> și te ridici cu 50 de puncte de viață.
+              {t('Ai pierdut')}{' '}<strong className="text-gold">{overlay.coinsLost}{' '}{t('aur')}</strong>{' '}{t('și te ridici cu 50 de puncte de viață.')}
             </p>
           </div>
         )}
-        <p className="mt-8 text-sm text-muted">Apasă oriunde pentru a continua</p>
+        <p className="mt-8 text-sm text-muted">{t('Apasă oriunde pentru a continua')}</p>
       </div>
     </div>
   );

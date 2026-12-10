@@ -12,12 +12,13 @@ import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordResetPage
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ShopPage } from './pages/ShopPage';
-import { TeamPage } from './pages/TeamPage';
+import { TeamPage } from './pages/TeamPage';
+import { t } from './lib/i18n';
 
 function Loading() {
   return (
     <div role="status" className="flex min-h-screen items-center justify-center font-display text-gold">
-      Se aprind torțele…
+      {t('Se aprind torțele…')}
     </div>
   );
 }

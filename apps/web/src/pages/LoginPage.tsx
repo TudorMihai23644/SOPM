@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
 import { useAuth } from '../lib/auth';
 import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
+import { t } from '../lib/i18n';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -31,7 +32,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Întoarcerea eroului" subtitle="Intră în cont ca să-ți continui misiunile.">
+    <AuthLayout title={t('Întoarcerea eroului')} subtitle={t('Intră în cont ca să-ți continui misiunile.')}>
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         {errors.form && (
           <p role="alert" className="rounded-[3px] border-2 border-blood bg-blood/10 px-3 py-2 text-sm text-blood">
@@ -39,7 +40,7 @@ export function LoginPage() {
           </p>
         )}
         <TextField
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           value={values.email}
@@ -47,7 +48,7 @@ export function LoginPage() {
           onChange={(e) => setValues({ ...values, email: e.target.value })}
         />
         <TextField
-          label="Parolă"
+          label={t('Parolă')}
           type="password"
           autoComplete="current-password"
           value={values.password}
@@ -56,17 +57,17 @@ export function LoginPage() {
         />
         <p className="-mt-1 text-right text-sm">
           <Link to="/parola-uitata" className="text-muted hover:text-gold hover:underline">
-            Ai uitat parola?
+            {t('Ai uitat parola?')}
           </Link>
         </p>
         <Button type="submit" className="w-full" loading={submitting}>
-          Intră în joc
+          {t('Intră în joc')}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
-        Nu ai cont?{' '}
+        {t('Nu ai cont?')}{' '}
         <Link to="/inregistrare" className="font-bold text-gold hover:underline">
-          Creează unul
+          {t('Creează unul')}
         </Link>
       </p>
     </AuthLayout>

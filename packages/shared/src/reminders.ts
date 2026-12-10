@@ -1,4 +1,9 @@
+import { formatMessage } from './i18n';
 import type { TaskDto } from './tasks';
+
+/** Traducătorul aplicației (t); implicit, textul românesc. */
+export type Translator = (key: string, ...args: unknown[]) => string;
+const romanian: Translator = (key, ...args) => formatMessage(key, args);
 
 /**
  * Notificări locale pe telefon (Versiunea 2). Telefonul își programează singur amintirile pentru
@@ -55,8 +60,9 @@ export function parseReminderPrefs(raw: string | null | undefined): ReminderPref
   }
 }
 
-function leadText(minutes: number): string {
-  return REMINDER_LEAD_LABELS[minutes as ReminderLead] ?? `${minutes} minute`;
+function leadText(minutes: number, tr: Translator): string {
+  const label = REMINDER_LEAD_LABELS[minutes as ReminderLead];
+  return label ? tr(label) : tr('{0} minute', minutes);
 }
 
 /** Amintirile de programat pentru misiunile care urmează, în ordine cronologică. */
@@ -64,6 +70,7 @@ export function planReminders(
   tasks: Pick<TaskDto, 'id' | 'title' | 'status' | 'deadlineAt' | 'difficulty'>[],
   now: Date,
   prefs: ReminderPrefs,
+  tr: Translator = romanian,
 ): PlannedReminder[] {
   if (!prefs.enabled) return [];
   const plan: PlannedReminder[] = [];
@@ -81,8 +88,8 @@ export function planReminders(
         key: `${task.id}:${lead}`,
         taskId: task.id,
         at: new Date(at),
-        title: boss ? `♛ Boss-ul se apropie: ${task.title}` : `⧗ ${task.title}`,
-        body: `Termenul e peste ${leadText(lead)}. Termin-o la timp ca să nu pierzi viață.`,
+        title: boss ? tr('♛ Boss-ul se apropie: {0}', task.title) : tr('⧗ {0}', task.title),
+        body: tr('Termenul e peste {0}. Termin-o la timp ca să nu pierzi viață.', leadText(lead, tr)),
       });
     }
     if (prefs.atDeadline && deadline > now.getTime()) {
@@ -90,8 +97,8 @@ export function planReminders(
         key: `${task.id}:0`,
         taskId: task.id,
         at: new Date(deadline),
-        title: `⚔ Monstrul atacă: ${task.title}`,
-        body: 'Termenul a trecut. O mai poți termina, dar pentru mai puțină experiență.',
+        title: tr('⚔ Monstrul atacă: {0}', task.title),
+        body: tr('Termenul a trecut. O mai poți termina, dar pentru mai puțină experiență.'),
       });
     }
   }

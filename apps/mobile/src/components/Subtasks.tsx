@@ -7,14 +7,15 @@ import { useOnline } from '../lib/offline';
 import { ACTIVE_TASKS_KEY } from '../lib/queries';
 import { radius, space, TOUCH, useTheme } from '../lib/theme';
 import { Button, Field, FormError, Label } from './ui';
+import { t } from '../lib/i18n';
 
 /** Alegerea repetării: o singură dată, zilnic, în zilele lucrătoare, săptămânal. */
 export function RecurrencePicker({ value, onChange }: { value: Recurrence | null; onChange: (value: Recurrence | null) => void }) {
   const { colors } = useTheme();
-  const options: [Recurrence | null, string][] = [[null, 'O dată'], ...RECURRENCES.map((r): [Recurrence, string] => [r, RECURRENCE_LABELS[r]])];
+  const options: [Recurrence | null, string][] = [[null, t('O dată')], ...RECURRENCES.map((r): [Recurrence, string] => [r, t(RECURRENCE_LABELS[r])])];
   return (
     <View style={{ gap: space.xs }}>
-      <Label>Se repetă</Label>
+      <Label>{t('Se repetă')}</Label>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {options.map(([key, label]) => {
           const selected = value === key;
@@ -65,7 +66,7 @@ export function SubtaskChecklist({ task, editable = false }: { task: TaskDto; ed
       );
       return true;
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : 'A apărut o eroare.');
+      setError(e instanceof ApiRequestError ? e.message : t('A apărut o eroare.'));
       return false;
     } finally {
       setBusy(false);
@@ -79,7 +80,7 @@ export function SubtaskChecklist({ task, editable = false }: { task: TaskDto; ed
     <View style={{ gap: space.xs }}>
       {current.subtasks.length > 0 && (
         <Label>
-          Pași {done}/{current.subtasks.length}
+          {t('Pași')}{' '}{done}/{current.subtasks.length}
         </Label>
       )}
       {current.subtasks.map((s) => (
@@ -99,7 +100,7 @@ export function SubtaskChecklist({ task, editable = false }: { task: TaskDto; ed
           {editable && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Șterge pasul ${s.title}`}
+              accessibilityLabel={t('Șterge pasul {0}', s.title)}
               disabled={busy}
               onPress={() => void run(() => api.tasks.removeSubtask(current.id, s.id))}
               style={{ minHeight: TOUCH, minWidth: TOUCH, alignItems: 'center', justifyContent: 'center' }}
@@ -111,9 +112,9 @@ export function SubtaskChecklist({ task, editable = false }: { task: TaskDto; ed
       ))}
       {editable && active && current.subtasks.length < MAX_SUBTASKS && (
         <View style={{ gap: space.xs }}>
-          <Field label="Pas nou" value={title} maxLength={120} onChangeText={setTitle} />
+          <Field label={t('Pas nou')} value={title} maxLength={120} onChangeText={setTitle} />
           <Button
-            title="Adaugă pasul"
+            title={t('Adaugă pasul')}
             variant="secondary"
             disabled={!title.trim()}
             loading={busy}

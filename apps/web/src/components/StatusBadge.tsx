@@ -1,4 +1,5 @@
 import { TASK_STATUS_LABELS, type TaskStatus } from '@deadlinehero/shared';
+import { t } from '../lib/i18n';
 
 const STYLES: Record<TaskStatus, { icon: string; className: string }> = {
   UPCOMING: { icon: '⚔', className: 'border-line text-ink' },
@@ -13,7 +14,7 @@ export function StatusBadge({ status }: { status: TaskStatus }) {
   return (
     <span className={`inline-flex items-center gap-1 rounded-[2px] border bg-abyss/60 px-1.5 py-0.5 font-display text-[11px] font-bold tracking-wider uppercase ${className}`}>
       <span aria-hidden="true">{icon}</span>
-      {TASK_STATUS_LABELS[status]}
+      {t(TASK_STATUS_LABELS[status])}
     </span>
   );
 }

@@ -20,15 +20,16 @@ import { useAuth } from '../../src/lib/auth';
 import { validate } from '../../src/lib/form';
 import { useTeamRealtime } from '../../src/lib/realtime';
 import { font, radius, space, useTheme } from '../../src/lib/theme';
+import { t } from '../../src/lib/i18n';
 
 const EVENT_MESSAGES: Partial<Record<TeamEvent, (p: TeamEventPayload) => string>> = {
-  'team.member_joined': (p) => `${p.nickname ?? 'Un erou nou'} s-a alăturat echipei.`,
-  'team.member_left': () => 'Un membru a părăsit echipa.',
-  'team.level_up': (p) => `Echipa a urcat la nivelul ${p.level}!`,
-  'quest.review_requested': () => 'Un coleg așteaptă validarea unui quest.',
+  'team.member_joined': (p) => t('{0} s-a alăturat echipei.', p.nickname ?? 'Un erou nou'),
+  'team.member_left': () => t('Un membru a părăsit echipa.'),
+  'team.level_up': (p) => t('Echipa a urcat la nivelul {0}!', p.level),
+  'quest.review_requested': () => t('Un coleg așteaptă validarea unui quest.'),
 };
 
-const message = (error: unknown) => (error instanceof ApiRequestError ? error.message : 'Acțiunea nu a reușit.');
+const message = (error: unknown) => (error instanceof ApiRequestError ? error.message : t('Acțiunea nu a reușit.'));
 
 /** Fără echipă: creezi una sau intri cu un cod de invitație. */
 function NoTeam({ onTeam }: { onTeam: (team: TeamDto) => void }) {
@@ -55,15 +56,15 @@ function NoTeam({ onTeam }: { onTeam: (team: TeamDto) => void }) {
   return (
     <>
       <Card>
-        <Title size={18}>Întemeiază o ghildă</Title>
-        <Body muted>Până la 4 membri. Primești un cod de invitație pe care îl trimiți colegilor.</Body>
-        <Field label="Numele echipei" value={name} error={errors.name} maxLength={30} onChangeText={setName} />
-        <Button title="Creează echipa" loading={busy === 'create'} onPress={() => void submit('create')} />
+        <Title size={18}>{t('Întemeiază o ghildă')}</Title>
+        <Body muted>{t('Până la 4 membri. Primești un cod de invitație pe care îl trimiți colegilor.')}</Body>
+        <Field label={t('Numele echipei')} value={name} error={errors.name} maxLength={30} onChangeText={setName} />
+        <Button title={t('Creează echipa')} loading={busy === 'create'} onPress={() => void submit('create')} />
       </Card>
       <Card>
-        <Title size={18}>Alătură-te unei ghilde</Title>
+        <Title size={18}>{t('Alătură-te unei ghilde')}</Title>
         <Field
-          label="Cod de invitație"
+          label={t('Cod de invitație')}
           value={code}
           error={errors.code}
           maxLength={6}
@@ -72,7 +73,7 @@ function NoTeam({ onTeam }: { onTeam: (team: TeamDto) => void }) {
           placeholder="ABC234"
           onChangeText={(text) => setCode(text.toUpperCase())}
         />
-        <Button title="Intră în echipă" variant="secondary" loading={busy === 'join'} onPress={() => void submit('join')} />
+        <Button title={t('Intră în echipă')} variant="secondary" loading={busy === 'join'} onPress={() => void submit('join')} />
       </Card>
     </>
   );
@@ -100,30 +101,30 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
     <Card tone="gold">
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
         <View style={{ flex: 1 }}>
-          <Label>Ghilda</Label>
+          <Label>{t('Ghilda')}</Label>
           <Title>{team.name}</Title>
           <Text style={{ color: colors.muted }}>
-            Nivelul {team.level} · {team.members.length}/{team.maxMembers} membri
+            {t('Nivelul')}{' '}{team.level} · {team.members.length}/{team.maxMembers}{' '}{t('membri')}
           </Text>
           <Text style={{ color: colors.muted }}>
-            Bonusuri de grup azi: {team.groupBonusesToday}/{team.groupBonusesMax}
+            {t('Bonusuri de grup azi:')}{' '}{team.groupBonusesToday}/{team.groupBonusesMax}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Label>Seif</Label>
-          <Text accessibilityLabel={`Seiful echipei: ${team.vaultCoins} monede`} style={[font.display, { color: colors.gold, fontSize: 22 }]}>
+          <Label>{t('Seif')}</Label>
+          <Text accessibilityLabel={t('Seiful echipei: {0} monede', team.vaultCoins)} style={[font.display, { color: colors.gold, fontSize: 22 }]}>
             ◈ {team.vaultCoins}
           </Text>
         </View>
       </View>
-      <StatBar label={`XP echipă · nivelul ${team.level}`} value={team.xpInLevel} max={team.xpToNextLevel} kind="xp" />
+      <StatBar label={t('XP echipă · nivelul {0}', team.level)} value={team.xpInLevel} max={team.xpToNextLevel} kind="xp" />
 
       <View style={{ gap: space.sm }}>
-        <Label>Cod de invitație</Label>
+        <Label>{t('Cod de invitație')}</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
           <Text
             selectable
-            accessibilityLabel={`Codul de invitație: ${team.inviteCode.split('').join(' ')}`}
+            accessibilityLabel={t('Codul de invitație: {0}', team.inviteCode.split('').join(' '))}
             style={[
               font.display,
               { color: colors.gold, fontSize: 22, letterSpacing: 6, borderWidth: 2, borderColor: colors.gold, borderRadius: radius.sm },
@@ -133,16 +134,16 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
             {team.inviteCode}
           </Text>
           <Button
-            title="Trimite"
+            title={t('Trimite')}
             variant="secondary"
-            accessibilityLabel="Trimite codul de invitație"
-            onPress={() => void Share.share({ message: `Intră în echipa „${team.name}” din DeadlineHero cu codul ${team.inviteCode}` })}
+            accessibilityLabel={t('Trimite codul de invitație')}
+            onPress={() => void Share.share({ message: t('Intră în echipa „{0}” din DeadlineHero cu codul {1}', team.name, team.inviteCode) })}
           />
-          {isLeader && <Button title="Cod nou" variant="ghost" loading={regenerate.isPending} onPress={() => regenerate.mutate()} />}
+          {isLeader && <Button title={t('Cod nou')} variant="ghost" loading={regenerate.isPending} onPress={() => regenerate.mutate()} />}
         </View>
       </View>
 
-      <Label>Membri</Label>
+      <Label>{t('Membri')}</Label>
       {team.members.map((m) => (
         <View
           key={m.userId}
@@ -152,20 +153,20 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
             <Text style={{ color: colors.ink, fontWeight: '700' }}>
               {m.nickname}
               {m.userId === me.id ? ' (tu)' : ''}
-              {m.role === 'LEADER' ? '  ♛ Lider' : ''}
+              {m.role === 'LEADER' ? t('  ♛ Lider') : ''}
             </Text>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>nivelul {m.level}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t('nivelul')}{' '}{m.level}</Text>
           </View>
           {isLeader && m.userId !== me.id && (
             <Button
-              title="Scoate"
+              title={t('Scoate')}
               variant="ghost"
-              accessibilityLabel={`Scoate pe ${m.nickname} din echipă`}
+              accessibilityLabel={t('Scoate pe {0} din echipă', m.nickname)}
               loading={kick.isPending && kick.variables === m.userId}
               onPress={() =>
-                Alert.alert('Scoți membrul?', `${m.nickname} iese din echipă și din quest-urile deschise.`, [
-                  { text: 'Renunță', style: 'cancel' },
-                  { text: 'Scoate', style: 'destructive', onPress: () => kick.mutate(m.userId) },
+                Alert.alert(t('Scoți membrul?'), t('{0} iese din echipă și din quest-urile deschise.', m.nickname), [
+                  { text: t('Renunță'), style: 'cancel' },
+                  { text: t('Scoate'), style: 'destructive', onPress: () => kick.mutate(m.userId) },
                 ])
               }
             />
@@ -175,14 +176,14 @@ function TeamPanel({ team, me }: { team: TeamDto; me: MeDto }) {
 
       <FormError message={error ?? undefined} />
       <Button
-        title="Părăsește echipa"
+        title={t('Părăsește echipa')}
         variant="danger"
         loading={leave.isPending}
         onPress={() => {
-          const note = isLeader && team.members.length > 1 ? ' Conducerea trece la cel mai vechi membru.' : '';
-          Alert.alert('Părăsești echipa?', `Ieși din „${team.name}”.${note}`, [
-            { text: 'Rămân', style: 'cancel' },
-            { text: 'Părăsește', style: 'destructive', onPress: () => leave.mutate() },
+          const note = isLeader && team.members.length > 1 ? t(' Conducerea trece la cel mai vechi membru.') : '';
+          Alert.alert(t('Părăsești echipa?'), t('Ieși din „{0}”.{1}', team.name, note), [
+            { text: t('Rămân'), style: 'cancel' },
+            { text: t('Părăsește'), style: 'destructive', onPress: () => leave.mutate() },
           ]);
         }}
       />
@@ -219,20 +220,20 @@ function QuestBoard({ team, me, haptics }: { team: TeamDto; me: MeDto; haptics: 
   return (
     <View style={{ gap: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
-        <Title size={20}>Shared Quests</Title>
-        <Button title="+ Quest" disabled={tooSmall} accessibilityLabel="Shared Quest nou" onPress={() => router.push('/quest-new')} />
+        <Title size={20}>{t('Shared Quests')}</Title>
+        <Button title={t('+ Quest')} disabled={tooSmall} accessibilityLabel={t('Shared Quest nou')} onPress={() => router.push('/quest-new')} />
       </View>
-      {tooSmall && <Body muted>E nevoie de cel puțin 2 membri. Trimite codul de invitație colegilor.</Body>}
+      {tooSmall && <Body muted>{t('E nevoie de cel puțin 2 membri. Trimite codul de invitație colegilor.')}</Body>}
       {quests.isPending ? (
         <Loading />
       ) : quests.isError ? (
-        <Empty text="Quest-urile nu s-au putut încărca." action={<Button title="Încearcă din nou" onPress={() => void quests.refetch()} />} />
+        <Empty text={t('Quest-urile nu s-au putut încărca.')} action={<Button title={t('Încearcă din nou')} onPress={() => void quests.refetch()} />} />
       ) : list.length === 0 ? (
-        !tooSmall && <Empty text="Niciun quest încă. Lansează primul și terminați-l împreună pentru bonusul de grup." />
+        !tooSmall && <Empty text={t('Niciun quest încă. Lansează primul și terminați-l împreună pentru bonusul de grup.')} />
       ) : (
         <>
           {open.map(card)}
-          {closed.length > 0 && <Label color={colors.muted}>Încheiate</Label>}
+          {closed.length > 0 && <Label color={colors.muted}>{t('Încheiate')}</Label>}
           {closed.map(card)}
         </>
       )}
@@ -253,7 +254,7 @@ export default function TeamScreen() {
   const onEvent = useCallback(
     (event: TeamEvent, payload: TeamEventPayload) => {
       if (event === 'team.member_left' && payload.userId === meId) {
-        setNotice('Ai fost scos din echipă.');
+        setNotice(t('Ai fost scos din echipă.'));
         return;
       }
       const text = EVENT_MESSAGES[event];
@@ -271,13 +272,13 @@ export default function TeamScreen() {
 
   return (
     <Screen refreshing={team.isRefetching} onRefresh={refresh}>
-      <Title size={26}>Echipa</Title>
-      <Body muted>Sarcini comune, validate de colegi, cu bonus de grup când toată lumea termină la timp.</Body>
+      <Title size={26}>{t('Echipa')}</Title>
+      <Body muted>{t('Sarcini comune, validate de colegi, cu bonus de grup când toată lumea termină la timp.')}</Body>
       <Notice tone="gold" message={notice} />
       {team.isPending || !me.data ? (
-        <Loading text="Se caută ghilda…" />
+        <Loading text={t('Se caută ghilda…')} />
       ) : team.isError ? (
-        <Empty text="Echipa nu s-a putut încărca." action={<Button title="Încearcă din nou" onPress={() => void team.refetch()} />} />
+        <Empty text={t('Echipa nu s-a putut încărca.')} action={<Button title={t('Încearcă din nou')} onPress={() => void team.refetch()} />} />
       ) : team.data.team ? (
         <>
           <TeamPanel team={team.data.team} me={me.data} />

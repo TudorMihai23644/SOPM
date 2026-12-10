@@ -3,6 +3,7 @@ import { useAuth } from '../lib/auth';
 import { useFx } from '../lib/fx';
 import { Button } from './Button';
 import { Logo } from './Logo';
+import { t } from '../lib/i18n';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex min-h-11 items-center border-b-2 px-3 font-display text-sm font-bold tracking-wider uppercase ${
@@ -18,19 +19,19 @@ function Nav() {
   return (
     <>
       <NavLink to="/" end className={linkClass}>
-        Misiuni
+        {t('Misiuni')}
       </NavLink>
       <NavLink to="/echipa" className={linkClass}>
-        Echipă
+        {t('Echipă')}
       </NavLink>
       <NavLink to="/magazin" className={linkClass}>
-        Magazin
+        {t('Magazin')}
       </NavLink>
       <NavLink to="/istoric" className={linkClass}>
-        Cronică
+        {t('Cronică')}
       </NavLink>
       <NavLink to="/profil" className={linkClass}>
-        Profil
+        {t('Profil')}
       </NavLink>
     </>
   );
@@ -44,7 +45,7 @@ export function AppHeader() {
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2">
         <div className="flex items-center gap-4">
           <Logo />
-          <nav aria-label="Navigare principală" className="hidden gap-1 sm:flex">
+          <nav aria-label={t('Navigare principală')} className="hidden gap-1 sm:flex">
             <Nav />
           </nav>
         </div>
@@ -53,8 +54,8 @@ export function AppHeader() {
             type="button"
             className={toggleClass(settings.sound && !settings.calm)}
             aria-pressed={settings.sound}
-            aria-label="Sunet"
-            title={settings.sound ? 'Oprește sunetul' : 'Pornește sunetul'}
+            aria-label={t('Sunet')}
+            title={settings.sound ? t('Oprește sunetul') : t('Pornește sunetul')}
             onClick={() => setSettings({ sound: !settings.sound })}
           >
             {settings.sound ? '♪' : '♪̸'}
@@ -62,8 +63,8 @@ export function AppHeader() {
           <button
             type="button"
             className={toggleClass(false)}
-            aria-label={settings.theme === 'dark' ? 'Temă deschisă' : 'Temă întunecată'}
-            title={settings.theme === 'dark' ? 'Temă deschisă' : 'Temă întunecată'}
+            aria-label={settings.theme === 'dark' ? t('Temă deschisă') : t('Temă întunecată')}
+            title={settings.theme === 'dark' ? t('Temă deschisă') : t('Temă întunecată')}
             onClick={() => setSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
           >
             {settings.theme === 'dark' ? '☀' : '☾'}
@@ -72,17 +73,17 @@ export function AppHeader() {
             type="button"
             className={toggleClass(settings.calm)}
             aria-pressed={settings.calm}
-            title="Mod calm: fără animații, fără sunete"
+            title={t('Mod calm: fără animații, fără sunete')}
             onClick={() => setSettings({ calm: !settings.calm })}
           >
-            Calm
+            {t('Calm')}
           </button>
           <Button variant="ghost" onClick={() => void logout()}>
-            Ieși
+            {t('Ieși')}
           </Button>
         </div>
       </div>
-      <nav aria-label="Navigare principală" className="flex gap-1 border-t border-line px-4 sm:hidden">
+      <nav aria-label={t('Navigare principală')} className="flex gap-1 border-t border-line px-4 sm:hidden">
         <Nav />
       </nav>
     </header>

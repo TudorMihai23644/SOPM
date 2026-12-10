@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { formatDateTime, formatRelative } from '../lib/time';
 import { Button } from './Button';
 import { Countdown } from './Countdown';
+import { t } from '../lib/i18n';
 
 const PARTICIPANT_STYLE: Record<ParticipantStatus, { icon: string; className: string }> = {
   PENDING: { icon: '⚔', className: 'border-line text-ink' },
@@ -24,7 +25,7 @@ function ParticipantBadge({ status }: { status: ParticipantStatus }) {
   return (
     <span className={`inline-flex items-center gap-1 rounded-[2px] border bg-abyss/60 px-1.5 py-0.5 font-display text-[11px] font-bold tracking-wider uppercase ${className}`}>
       <span aria-hidden="true">{icon}</span>
-      {PARTICIPANT_STATUS_LABELS[status]}
+      {t(PARTICIPANT_STATUS_LABELS[status])}
     </span>
   );
 }
@@ -64,7 +65,7 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
       setRejecting(null);
       setReason('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'A apărut o eroare.');
+      setError(e instanceof Error ? e.message : t('A apărut o eroare.'));
     } finally {
       setBusy(null);
     }
@@ -80,8 +81,8 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
             {quest.title}
           </h3>
           <p className="text-sm text-muted">
-            {DIFFICULTY_LABELS[quest.difficulty]} · termen {formatDateTime(quest.deadlineAt)}
-            {quest.creatorNickname ? ` · lansat de ${quest.creatorNickname}` : ''}
+            {t(DIFFICULTY_LABELS[quest.difficulty])}{' '}{t('· termen')}{' '}{formatDateTime(quest.deadlineAt)}
+            {quest.creatorNickname ? t(' · lansat de {0}', quest.creatorNickname) : ''}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -90,27 +91,27 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
           ) : (
             <span className={`font-display text-xs font-bold tracking-wider uppercase ${quest.status === 'COMPLETED' ? 'text-heal' : 'text-muted'}`}>
               {quest.status === 'COMPLETED' ? '✓ ' : '✕ '}
-              {QUEST_STATUS_LABELS[quest.status]}
+              {t(QUEST_STATUS_LABELS[quest.status])}
             </span>
           )}
-          {quest.bonusGrantedAt && <span className="text-xs font-bold text-gold">★ Bonus de grup</span>}
+          {quest.bonusGrantedAt && <span className="text-xs font-bold text-gold">{t('★ Bonus de grup')}</span>}
         </div>
       </header>
 
       {quest.description && <p className="mt-2 text-sm break-words whitespace-pre-line text-ink/90">{quest.description}</p>}
 
       <p className="mt-3 font-display text-xs tracking-wider text-muted uppercase">
-        Validați: {validated} / {active.length}
+        {t('Validați:')}{' '}{validated} / {active.length}
       </p>
       <ul className="mt-2 divide-y divide-line rounded-[3px] border border-line">
         {quest.participants.map((p) => (
           <li key={p.userId} className="px-3 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="font-bold">{p.userId === meId ? `${p.nickname} (tu)` : p.nickname}</span>
+                <span className="font-bold">{p.userId === meId ? t('{0} (tu)', p.nickname) : p.nickname}</span>
                 <ParticipantBadge status={p.status} />
-                {p.doneLate && <span className="text-xs text-ember">după termen</span>}
-                {p.autoValidated && <span className="text-xs text-muted">validat automat</span>}
+                {p.doneLate && <span className="text-xs text-ember">{t('după termen')}</span>}
+                {p.autoValidated && <span className="text-xs text-muted">{t('validat automat')}</span>}
               </div>
               <div className="flex flex-wrap gap-2">
                 {canReview(p) && (
@@ -120,10 +121,10 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
                       loading={busy === `validate-${p.userId}`}
                       onClick={() => void run(`validate-${p.userId}`, () => actions.validate(quest.id, p.userId))}
                     >
-                      Validează
+                      {t('Validează')}
                     </Button>
                     <Button variant="secondary" onClick={() => setRejecting(rejecting === p.userId ? null : p.userId)}>
-                      Respinge
+                      {t('Respinge')}
                     </Button>
                   </>
                 )}
@@ -132,24 +133,24 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
                     variant="ghost"
                     loading={busy === `excuse-${p.userId}`}
                     onClick={() => {
-                      if (window.confirm(`Scutești pe ${p.nickname} de acest quest? Cerința de grup se va calcula fără el.`)) {
+                      if (window.confirm(t('Scutești pe {0} de acest quest? Cerința de grup se va calcula fără el.', p.nickname))) {
                         void run(`excuse-${p.userId}`, () => actions.excuse(quest.id, p.userId));
                       }
                     }}
                   >
-                    Scutește
+                    {t('Scutește')}
                   </Button>
                 )}
               </div>
             </div>
             {p.status === 'AWAITING_REVIEW' && p.autoValidateAt && (
-              <p className="mt-1 text-xs text-muted">Se validează automat {formatRelative(p.autoValidateAt)} (fără bonus de grup).</p>
+              <p className="mt-1 text-xs text-muted">{t('Se validează automat')}{' '}{formatRelative(p.autoValidateAt)}{' '}{t('(fără bonus de grup).')}</p>
             )}
             {p.status === 'VALIDATED' && p.validatorNickname && (
-              <p className="mt-1 text-xs text-muted">Validat de {p.validatorNickname}</p>
+              <p className="mt-1 text-xs text-muted">{t('Validat de')}{' '}{p.validatorNickname}</p>
             )}
             {p.rejectReason && (p.status === 'PENDING' || p.status === 'OVERDUE') && (
-              <p className="mt-1 text-xs text-blood">Respins: „{p.rejectReason}”</p>
+              <p className="mt-1 text-xs text-blood">{t('Respins: „')}{p.rejectReason}”</p>
             )}
             {rejecting === p.userId && (
               <form
@@ -160,18 +161,18 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
                 }}
               >
                 <label className="sr-only" htmlFor={`reason-${quest.id}-${p.userId}`}>
-                  Motivul respingerii
+                  {t('Motivul respingerii')}
                 </label>
                 <input
                   id={`reason-${quest.id}-${p.userId}`}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="De ce nu e gata? (obligatoriu)"
+                  placeholder={t('De ce nu e gata? (obligatoriu)')}
                   maxLength={200}
                   className="min-h-11 min-w-0 flex-1 rounded-[3px] border-2 border-line bg-abyss/80 px-3 text-ink outline-none focus:border-gold"
                 />
                 <Button type="submit" variant="danger" loading={busy === `reject-${p.userId}`}>
-                  Trimite
+                  {t('Trimite')}
                 </Button>
               </form>
             )}
@@ -189,21 +190,21 @@ export function QuestCard({ quest, meId, isLeader, actions }: QuestCardProps) {
         <footer className="mt-3 flex flex-wrap gap-2">
           {me && (me.status === 'PENDING' || me.status === 'OVERDUE') && (
             <Button loading={busy === 'done'} onClick={() => void run('done', () => actions.done(quest.id))}>
-              ✓ Am terminat
+              {t('✓ Am terminat')}
             </Button>
           )}
-          {me?.status === 'AWAITING_REVIEW' && <p className="text-sm text-mana">Ai terminat; aștepți validarea unui coleg.</p>}
+          {me?.status === 'AWAITING_REVIEW' && <p className="text-sm text-mana">{t('Ai terminat; aștepți validarea unui coleg.')}</p>}
           {(quest.creatorId === meId || isLeader) && (
             <Button
               variant="ghost"
               loading={busy === 'cancel'}
               onClick={() => {
-                if (window.confirm('Anulezi quest-ul? Recompensele deja validate rămân, dar nu se mai acordă bonus.')) {
+                if (window.confirm(t('Anulezi quest-ul? Recompensele deja validate rămân, dar nu se mai acordă bonus.'))) {
                   void run('cancel', () => actions.cancel(quest.id));
                 }
               }}
             >
-              Anulează quest-ul
+              {t('Anulează quest-ul')}
             </Button>
           )}
         </footer>

@@ -1,11 +1,9 @@
-const relative = new Intl.RelativeTimeFormat('ro', { numeric: 'auto' });
-const absolute = new Intl.DateTimeFormat('ro-RO', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+import { dateLocale } from './i18n';
+
+// Formatoarele se creează pentru limba curentă (se poate schimba din Profil).
+const relative = () => new Intl.RelativeTimeFormat(dateLocale(), { numeric: 'auto' });
+const absolute = () =>
+  new Intl.DateTimeFormat(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['day', 86_400_000],
@@ -17,13 +15,13 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 export function formatRelative(iso: string, now = Date.now()): string {
   const diff = new Date(iso).getTime() - now;
   for (const [unit, ms] of UNITS) {
-    if (Math.abs(diff) >= ms || unit === 'minute') return relative.format(Math.round(diff / ms), unit);
+    if (Math.abs(diff) >= ms || unit === 'minute') return relative().format(Math.round(diff / ms), unit);
   }
   return '';
 }
 
 export function formatDateTime(iso: string): string {
-  return absolute.format(new Date(iso));
+  return absolute().format(new Date(iso));
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

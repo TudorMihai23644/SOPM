@@ -4,6 +4,7 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { ensureNotificationPermission, sendTestReminder, setReminderPrefs, useReminderPrefs } from '../lib/reminders';
 import { radius, space, TOUCH, useTheme } from '../lib/theme';
 import { Body, Button, Label, Notice } from './ui';
+import { t } from '../lib/i18n';
 
 function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (value: boolean) => void }) {
   const { colors } = useTheme();
@@ -33,7 +34,7 @@ export function ReminderSettings() {
   async function enable(enabled: boolean) {
     setMessage(null);
     if (enabled && !(await ensureNotificationPermission())) {
-      setMessage({ text: 'Notificările sunt blocate. Activează-le din setările telefonului.', tone: 'gold' });
+      setMessage({ text: t('Notificările sunt blocate. Activează-le din setările telefonului.'), tone: 'gold' });
       return;
     }
     await setReminderPrefs({ enabled });
@@ -42,14 +43,14 @@ export function ReminderSettings() {
   return (
     <>
       <Toggle
-        label="Amintiri pentru termene"
-        hint="Notificări pe telefon, chiar dacă aplicația e închisă."
+        label={t('Amintiri pentru termene')}
+        hint={t('Notificări pe telefon, chiar dacă aplicația e închisă.')}
         value={prefs.enabled}
         onChange={(enabled) => void enable(enabled)}
       />
       {prefs.enabled && (
         <>
-          <Label>Cu cât timp înainte</Label>
+          <Label>{t('Cu cât timp înainte')}</Label>
           <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {REMINDER_LEADS.map((lead) => {
               const selected = prefs.leadMinutes === lead;
@@ -69,27 +70,27 @@ export function ReminderSettings() {
                     backgroundColor: selected ? colors.panel2 : 'transparent',
                   }}
                 >
-                  <Text style={{ color: selected ? colors.gold : colors.muted, fontWeight: '700' }}>{REMINDER_LEAD_LABELS[lead]}</Text>
+                  <Text style={{ color: selected ? colors.gold : colors.muted, fontWeight: '700' }}>{t(REMINDER_LEAD_LABELS[lead])}</Text>
                 </Pressable>
               );
             })}
           </View>
           <Toggle
-            label="Și la termen"
-            hint="Încă o notificare când monstrul atacă."
+            label={t('Și la termen')}
+            hint={t('Încă o notificare când monstrul atacă.')}
             value={prefs.atDeadline}
             onChange={(atDeadline) => void setReminderPrefs({ atDeadline })}
           />
-          <Body muted>Pentru un boss primești și un avertisment cu o zi înainte.</Body>
+          <Body muted>{t('Pentru un boss primești și un avertisment cu o zi înainte.')}</Body>
           <Button
-            title="Trimite o notificare de probă"
+            title={t('Trimite o notificare de probă')}
             variant="secondary"
             onPress={() =>
               void sendTestReminder().then((ok) =>
                 setMessage(
                   ok
-                    ? { text: 'Vine în 5 secunde.', tone: 'heal' }
-                    : { text: 'Notificările sunt blocate. Activează-le din setările telefonului.', tone: 'gold' },
+                    ? { text: t('Vine în 5 secunde.'), tone: 'heal' }
+                    : { text: t('Notificările sunt blocate. Activează-le din setările telefonului.'), tone: 'gold' },
                 ),
               )
             }

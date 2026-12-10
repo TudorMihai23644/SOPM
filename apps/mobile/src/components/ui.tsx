@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { font, radius, space, TOUCH, useTheme } from '../lib/theme';
+import { t } from '../lib/i18n';
 
 export function Screen({
   children,
@@ -188,7 +189,7 @@ export function StatBar({ label, value, max, kind }: { label: string; value: num
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max, now: value, text: `${value} din ${max}` }}
+      accessibilityValue={{ min: 0, max, now: value, text: t('{0} din {1}', value, max) }}
       style={{ gap: 4 }}
     >
       <View style={styles.row}>
@@ -227,7 +228,7 @@ export function Empty({ text, action }: { text: string; action?: ReactNode }) {
   );
 }
 
-export function Loading({ text = 'Se încarcă…' }: { text?: string }) {
+export function Loading({ text = t('Se încarcă…') }: { text?: string }) {
   const { colors } = useTheme();
   return (
     <View accessibilityRole="progressbar" style={{ padding: space.xl, alignItems: 'center', gap: space.sm }}>

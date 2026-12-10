@@ -5,6 +5,7 @@ import { Button } from '../components/Button';
 import { FocusHistory } from '../components/FocusHistory';
 import { api } from '../lib/api';
 import { formatDateTime } from '../lib/time';
+import { t } from '../lib/i18n';
 
 const EVENT_TONE: Record<string, string> = {
   CREATED: 'text-ink',
@@ -23,8 +24,8 @@ const NOTES: Record<string, string> = {
 };
 
 function describe(entry: HistoryEntryDto): string {
-  const label = HISTORY_EVENT_LABELS[entry.event];
-  return entry.note && NOTES[entry.note] ? `${label} · ${NOTES[entry.note]}` : label;
+  const label = t(HISTORY_EVENT_LABELS[entry.event]);
+  return entry.note && NOTES[entry.note] ? `${label} · ${t(NOTES[entry.note])}` : label;
 }
 
 export function HistoryPage() {
@@ -40,16 +41,16 @@ export function HistoryPage() {
     <div className="min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="glow-gold font-display text-2xl font-bold text-gold">Cronica eroului</h1>
-        <p className="mt-2 text-muted">Tot ce s-a întâmplat cu misiunile tale, cea mai nouă faptă prima.</p>
+        <h1 className="glow-gold font-display text-2xl font-bold text-gold">{t('Cronica eroului')}</h1>
+        <p className="mt-2 text-muted">{t('Tot ce s-a întâmplat cu misiunile tale, cea mai nouă faptă prima.')}</p>
 
         {history.isPending ? (
           <p role="status" className="mt-6 font-display text-muted">
-            Se deschide cronica…
+            {t('Se deschide cronica…')}
           </p>
         ) : entries.length === 0 ? (
           <p className="panel mt-6 border-dashed p-10 text-center text-muted">
-            Cronica e încă goală. Scrie prima misiune pe tabla de misiuni.
+            {t('Cronica e încă goală. Scrie prima misiune pe tabla de misiuni.')}
           </p>
         ) : (
           <ol className="panel mt-6 divide-y-2 divide-line">
@@ -69,7 +70,7 @@ export function HistoryPage() {
 
         {history.hasNextPage && (
           <Button variant="secondary" className="mt-4" loading={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>
-            Încarcă mai multe
+            {t('Încarcă mai multe')}
           </Button>
         )}
 

@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
 import { space, useTheme } from './theme';
 import { formatDateTime } from './time';
+import { t } from './i18n';
 
 /**
  * Modul offline (Versiunea 2): ultimele date încărcate se păstrează pe telefon și se arată
@@ -52,9 +53,8 @@ export function OfflineBanner() {
       style={{ backgroundColor: colors.panel2, borderTopWidth: 2, borderTopColor: colors.gold, padding: space.sm }}
     >
       <Text style={{ color: colors.ink, textAlign: 'center' }}>
-        <Text style={{ color: colors.gold, fontWeight: '800' }}>Ești offline. </Text>
-        Vezi ultimele date salvate{synced ? ` (${formatDateTime(new Date(synced).toISOString())})` : ''}. Acțiunile revin când se
-        reface conexiunea.
+        <Text style={{ color: colors.gold, fontWeight: '800' }}>{t('Ești offline.')}{' '}</Text>
+        {t('Vezi ultimele date salvate')}{synced ? ` (${formatDateTime(new Date(synced).toISOString())})` : ''}{t('. Acțiunile revin când se reface conexiunea.')}
       </Text>
     </View>
   );

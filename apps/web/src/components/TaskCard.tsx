@@ -4,6 +4,7 @@ import { Countdown } from './Countdown';
 import { MonsterIcon } from './Portrait';
 import { StatusBadge } from './StatusBadge';
 import { SubtaskList } from './SubtaskList';
+import { t } from '../lib/i18n';
 
 interface TaskCardProps {
   task: TaskDto;
@@ -42,8 +43,8 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
             type="button"
             onClick={onComplete}
             disabled={busy}
-            aria-label={`Marchează „${task.title}” ca finalizată`}
-            title="Misiune îndeplinită"
+            aria-label={t('Marchează „{0}” ca finalizată', task.title)}
+            title={t('Misiune îndeplinită')}
             className="mt-0.5 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[3px] border-2 border-line bg-abyss text-xl text-muted/50 shadow-[inset_0_2px_6px_rgb(0_0_0/0.8)] transition hover:border-gold hover:text-gold disabled:opacity-50"
           >
             ✓
@@ -53,15 +54,15 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-[2px] border bg-abyss/60 px-1.5 py-0.5 font-display text-[11px] font-bold tracking-wider uppercase ${style.tag}`}>
-              {boss ? '♛ Boss' : DIFFICULTY_LABELS[task.difficulty]}
+              {boss ? t('♛ Boss') : t(DIFFICULTY_LABELS[task.difficulty])}
             </span>
             <StatusBadge status={task.status} />
             {task.recurrence && (
               <span
                 className="rounded-[2px] border border-mana/60 bg-abyss/60 px-1.5 py-0.5 font-display text-[11px] font-bold tracking-wider text-mana uppercase"
-                title="Activitate recurentă: următoarea apariție se creează singură"
+                title={t('Activitate recurentă: următoarea apariție se creează singură')}
               >
-                ↻ {RECURRENCE_LABELS[task.recurrence]}
+                ↻ {t(RECURRENCE_LABELS[task.recurrence])}
               </span>
             )}
             {active && <Countdown deadline={task.deadlineAt} />}
@@ -71,13 +72,13 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
           </h3>
           <p className="mt-0.5 text-sm text-muted">
             {task.status === 'COMPLETED' && task.completedAt ? (
-              <>Îndeplinită {formatRelative(task.completedAt)}</>
+              <>{t('Îndeplinită')}{' '}{formatRelative(task.completedAt)}</>
             ) : (
               <>
-                Termen <time dateTime={task.deadlineAt}>{formatDateTime(task.deadlineAt)}</time>
+                {t('Termen')}{' '}<time dateTime={task.deadlineAt}>{formatDateTime(task.deadlineAt)}</time>
               </>
             )}
-            {task.postponeCount > 0 && <> · amânată {task.postponeCount === 1 ? 'o dată' : `de ${task.postponeCount} ori`}</>}
+            {task.postponeCount > 0 && <>{' '}{t('· amânată')}{' '}{task.postponeCount === 1 ? t('o dată') : t('de {0} ori', task.postponeCount)}</>}
           </p>
           {task.description && <p className="mt-2 text-sm whitespace-pre-line text-ink/85">{task.description}</p>}
           <SubtaskList task={task} />
@@ -85,12 +86,12 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
           {active && (
             <p className="mt-2 text-sm">
               {overdue ? (
-                <span className="text-blood">Monstrul te-a lovit: −{values.hpLoss} viață. Încă o poți termina pentru 25% experiență.</span>
+                <span className="text-blood">{t('Monstrul te-a lovit: −')}{values.hpLoss}{' '}{t('viață. Încă o poți termina pentru 25% experiență.')}</span>
               ) : (
                 <>
-                  <span className="text-gold">Răsplată: {values.xp} XP · ◈ {values.coins} aur</span>
-                  <span className="text-muted"> · dacă o ratezi: </span>
-                  <span className="text-blood">−{values.hpLoss} viață</span>
+                  <span className="text-gold">{t('Răsplată:')}{' '}{values.xp}{' '}{t('XP · ◈')}{' '}{values.coins}{' '}{t('aur')}</span>
+                  <span className="text-muted">{' '}{t('· dacă o ratezi:')}{' '}</span>
+                  <span className="text-blood">−{values.hpLoss}{' '}{t('viață')}</span>
                 </>
               )}
             </p>
@@ -99,16 +100,16 @@ export function TaskCard({ task, busy, onComplete, onEdit, onCancel, onDelete }:
           <div className="mt-2 -ml-3 flex flex-wrap">
             {task.status === 'UPCOMING' && (
               <button type="button" className={actionClass} onClick={onEdit} disabled={busy}>
-                Editează
+                {t('Editează')}
               </button>
             )}
             {active && (
               <button type="button" className={actionClass} onClick={onCancel} disabled={busy}>
-                Abandonează
+                {t('Abandonează')}
               </button>
             )}
             <button type="button" className={`${actionClass} hover:text-blood`} onClick={onDelete} disabled={busy}>
-              Șterge
+              {t('Șterge')}
             </button>
           </div>
         </div>

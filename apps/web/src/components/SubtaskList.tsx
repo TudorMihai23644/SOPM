@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { api, ApiRequestError } from '../lib/api';
 import { useOnline } from '../lib/offline';
 import { activeTasksQuery } from '../lib/queries';
+import { t } from '../lib/i18n';
 
 /** Pașii unei misiuni: bifare, adăugare, ștergere (Versiunea 2). Nu aduc XP; doar arată progresul. */
 export function SubtaskList({ task }: { task: TaskDto }) {
@@ -26,7 +27,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
       );
       return true;
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.message : 'A apărut o eroare.');
+      setError(e instanceof ApiRequestError ? e.message : t('A apărut o eroare.'));
       return false;
     } finally {
       setBusy(false);
@@ -47,7 +48,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
       {task.subtasks.length > 0 && (
         <>
           <p className="font-display text-xs font-bold tracking-wider text-muted uppercase">
-            Pași {done}/{task.subtasks.length}
+            {t('Pași')}{' '}{done}/{task.subtasks.length}
           </p>
           <ul className="space-y-1">
             {task.subtasks.map((s) => (
@@ -67,7 +68,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
                     type="button"
                     disabled={busy}
                     onClick={() => void run(() => api.tasks.removeSubtask(task.id, s.id))}
-                    aria-label={`Șterge pasul „${s.title}”`}
+                    aria-label={t('Șterge pasul „{0}”', s.title)}
                     className="min-h-9 px-2 text-muted opacity-60 hover:text-blood group-hover:opacity-100"
                   >
                     ✕
@@ -81,19 +82,19 @@ export function SubtaskList({ task }: { task: TaskDto }) {
       {active && task.subtasks.length < MAX_SUBTASKS && (
         <form onSubmit={add} className="flex gap-2">
           <label htmlFor={inputId} className="sr-only">
-            Pas nou pentru „{task.title}”
+            {t('Pas nou pentru „')}{task.title}”
           </label>
           <input
             id={inputId}
             value={title}
             maxLength={120}
-            placeholder="+ Adaugă un pas"
+            placeholder={t('+ Adaugă un pas')}
             onChange={(e) => setTitle(e.target.value)}
             className="min-h-9 flex-1 rounded-[3px] border border-line bg-abyss/60 px-2 text-sm text-ink outline-none focus:border-gold"
           />
           {title.trim() && (
             <button type="submit" disabled={busy} className="min-h-9 px-3 font-display text-xs font-bold text-gold uppercase">
-              Adaugă
+              {t('Adaugă')}
             </button>
           )}
         </form>

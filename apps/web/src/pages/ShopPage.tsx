@@ -17,11 +17,12 @@ import { Button } from '../components/Button';
 import { HeroPortrait, moodForHp } from '../components/Portrait';
 import { api, ApiRequestError } from '../lib/api';
 import { useFx } from '../lib/fx';
+import { t } from '../lib/i18n';
 
 const REASONS = {
-  LEVEL_TOO_LOW: (item: ShopItemDto) => `Nivelul ${item.minLevel}`,
-  NOT_ENOUGH_COINS: () => 'Aur insuficient',
-  ALREADY_OWNED: () => 'Deținut',
+  LEVEL_TOO_LOW: (item: ShopItemDto) => t('Nivelul {0}', item.minLevel),
+  NOT_ENOUGH_COINS: () => t('Aur insuficient'),
+  ALREADY_OWNED: () => t('Deținut'),
   UNKNOWN_ITEM: () => 'Indisponibil',
 } as const;
 
@@ -50,7 +51,7 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
       return res;
     } catch (error) {
       fx.sfx('denied');
-      setMessage({ tone: 'error', text: error instanceof ApiRequestError ? error.message : 'A apărut o eroare.' });
+      setMessage({ tone: 'error', text: error instanceof ApiRequestError ? error.message : t('A apărut o eroare.') });
       return null;
     } finally {
       setBusy(null);
@@ -60,18 +61,18 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
   async function buy(item: ShopItemDto) {
     const key = keys.current.get(item.id) ?? newKey();
     keys.current.set(item.id, key);
-    const res = await run(item.id, () => api.shop.purchase(item.id, key), () => `Ai cumpărat ${item.name}.`);
+    const res = await run(item.id, () => api.shop.purchase(item.id, key), () => t('Ai cumpărat {0}.', t(item.name)));
     if (res) {
       keys.current.delete(item.id);
-      fx.float(`−${item.price} aur`, 'coin');
+      fx.float(t('−{0} aur', item.price), 'coin');
       fx.sfx('coin');
     }
   }
 
   async function drinkPotion() {
-    const res = await run('potion', api.shop.usePotion, (r) => `Ai băut o poțiune: +${r.hpGained ?? 0} viață.`);
+    const res = await run('potion', api.shop.usePotion, (r) => t('Ai băut o poțiune: +{0} viață.', r.hpGained ?? 0));
     if (res?.hpGained) {
-      fx.float(`+${res.hpGained} viață`, 'hp');
+      fx.float(t('+{0} viață', res.hpGained), 'hp');
       fx.sfx('coin');
     }
   }
@@ -85,11 +86,11 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="glow-gold font-display text-2xl font-bold text-gold">Magazinul</h1>
-            <p className="mt-1 text-muted">Cheltuie aurul câștigat pe misiuni: teme, insigne, haine pentru erou și obiecte utile.</p>
+            <h1 className="glow-gold font-display text-2xl font-bold text-gold">{t('Magazinul')}</h1>
+            <p className="mt-1 text-muted">{t('Cheltuie aurul câștigat pe misiuni: teme, insigne, haine pentru erou și obiecte utile.')}</p>
           </div>
-          <p className="panel px-4 py-2 font-display text-lg font-bold text-gold" aria-label={`${me.coins} monede de aur`}>
-            ◈ {me.coins} aur
+          <p className="panel px-4 py-2 font-display text-lg font-bold text-gold" aria-label={t('{0} monede de aur', me.coins)}>
+            ◈ {me.coins}{' '}{t('aur')}
           </p>
         </div>
 
@@ -108,29 +109,29 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
           <HeroPortrait mood={moodForHp(me.hp)} size={150} equipped={me.equipped} />
           <div className="space-y-3">
             <h2 id="hero-title" className="font-display text-lg font-bold text-gold">
-              Eroul tău
+              {t('Eroul tău')}
             </h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
               {(Object.keys(EQUIP_SLOT_LABELS) as (keyof typeof EQUIP_SLOT_LABELS)[]).map((slot) => {
                 const item = me.equipped[slot] ? shopItem(me.equipped[slot]!) : null;
                 return (
                   <div key={slot}>
-                    <dt className="font-display text-xs tracking-wider text-muted uppercase">{EQUIP_SLOT_LABELS[slot]}</dt>
-                    <dd className="text-ink">{item ? `${item.icon} ${item.name}` : '—'}</dd>
+                    <dt className="font-display text-xs tracking-wider text-muted uppercase">{t(EQUIP_SLOT_LABELS[slot])}</dt>
+                    <dd className="text-ink">{item ? `${item.icon} ${t(item.name)}` : '—'}</dd>
                   </div>
                 );
               })}
             </dl>
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
               <p className="text-sm">
-                🧊 Streak Freeze: <strong>{me.streakFreezes}</strong> / {freeze?.maxOwned ?? 2}
+                {t('🧊 Streak Freeze:')}{' '}<strong>{me.streakFreezes}</strong> / {freeze?.maxOwned ?? 2}
               </p>
               <p className="text-sm">
-                🧪 Poțiuni: <strong>{me.hpPotions}</strong>
+                {t('🧪 Poțiuni:')}{' '}<strong>{me.hpPotions}</strong>
                 {shop && (
                   <span className="text-muted">
                     {' '}
-                    · azi {shop.potionsUsedToday}/{shop.potionsPerDay}
+                    {t('· azi')}{' '}{shop.potionsUsedToday}/{shop.potionsPerDay}
                   </span>
                 )}
               </p>
@@ -139,22 +140,22 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
                 loading={busy === 'potion'}
                 disabled={!potion?.owned || me.hp >= me.hpMax || (shop ? shop.potionsUsedToday >= shop.potionsPerDay : true)}
                 onClick={() => void drinkPotion()}
-                title="+25 viață, cel mult 2 pe zi"
+                title={t('+25 viață, cel mult 2 pe zi')}
               >
-                Bea o poțiune ({me.hp}/{me.hpMax} viață)
+                {t('Bea o poțiune (')}{me.hp}/{me.hpMax}{' '}{t('viață)')}
               </Button>
             </div>
           </div>
         </section>
 
-        {isLoading && <p className="text-muted">Negustorul își aranjează marfa…</p>}
-        {isError && <p role="alert" className="text-blood">Magazinul nu se poate încărca acum.</p>}
+        {isLoading && <p className="text-muted">{t('Negustorul își aranjează marfa…')}</p>}
+        {isError && <p role="alert" className="text-blood">{t('Magazinul nu se poate încărca acum.')}</p>}
 
         {shop &&
           SHOP_KINDS.map((kind) => (
             <section key={kind} aria-labelledby={`kind-${kind}`} className="space-y-3">
               <h2 id={`kind-${kind}`} className="ornament font-display text-sm font-bold tracking-[0.2em] text-gold uppercase">
-                <span>{SHOP_KIND_LABELS[kind]}</span>
+                <span>{t(SHOP_KIND_LABELS[kind])}</span>
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {shop.items
@@ -169,13 +170,13 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
                         </span>
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <h3 className="font-display font-bold text-ink">{item.name}</h3>
-                            <span className="font-display text-sm font-bold text-gold">{item.price > 0 ? `◈ ${item.price}` : 'Trofeu de raid'}</span>
+                            <h3 className="font-display font-bold text-ink">{t(item.name)}</h3>
+                            <span className="font-display text-sm font-bold text-gold">{item.price > 0 ? `◈ ${item.price}` : t('Trofeu de raid')}</span>
                           </div>
-                          <p className="text-sm text-muted">{item.description}</p>
+                          <p className="text-sm text-muted">{t(item.description)}</p>
                           <p className="text-xs text-muted">
-                            {item.minLevel > 1 && <>Nivel minim {item.minLevel} · </>}
-                            {consumable ? `Ai ${item.owned} / ${item.maxOwned}` : item.equipped ? 'Echipat' : item.owned ? 'Deținut' : 'Nedeținut'}
+                            {item.minLevel > 1 && <>{t('Nivel minim')}{' '}{item.minLevel} · </>}
+                            {consumable ? t('Ai {0} / {1}', item.owned, item.maxOwned) : item.equipped ? 'Echipat' : item.owned ? t('Deținut') : t('Nedeținut')}
                           </p>
                           <div className="flex flex-wrap gap-2">
                             {(consumable || !item.owned) && (
@@ -184,7 +185,7 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
                                 disabled={reason !== null || busy !== null}
                                 onClick={() => void buy(item)}
                               >
-                                {reason ? REASONS[reason](item) : `Cumpără · ◈ ${item.price}`}
+                                {reason ? REASONS[reason](item) : t('Cumpără · ◈ {0}', item.price)}
                               </Button>
                             )}
                             {!consumable && item.owned > 0 && (
@@ -196,11 +197,11 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
                                   void run(
                                     `equip:${item.id}`,
                                     () => (item.equipped ? api.shop.unequip(item.id) : api.shop.equip(item.id)),
-                                    () => (item.equipped ? `Ai scos ${item.name}.` : `Ai echipat ${item.name}.`),
+                                    () => (item.equipped ? t('Ai scos {0}.', t(item.name)) : t('Ai echipat {0}.', t(item.name))),
                                   )
                                 }
                               >
-                                {item.equipped ? 'Scoate' : 'Echipează'}
+                                {item.equipped ? 'Scoate' : t('Echipează')}
                               </Button>
                             )}
                           </div>

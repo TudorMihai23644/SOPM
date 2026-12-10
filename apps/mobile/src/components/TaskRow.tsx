@@ -8,6 +8,7 @@ import { font, radius, space, TOUCH, useTheme, type Palette } from '../lib/theme
 import { useOnline } from '../lib/offline';
 import { SubtaskChecklist } from './Subtasks';
 import { Badge, Button } from './ui';
+import { t } from '../lib/i18n';
 
 const STATUS_STYLE: Record<TaskStatus, { icon: string; color: keyof Palette }> = {
   UPCOMING: { icon: '⚔', color: 'ink' },
@@ -33,7 +34,7 @@ function Remaining({ deadline }: { deadline: string }) {
   const text = formatRemaining(deadline, now);
   const ms = new Date(deadline).getTime() - now;
   const color = !text ? colors.blood : ms < 3_600_000 ? colors.blood : ms < 86_400_000 ? colors.ember : colors.muted;
-  return <Text style={[font.label, { color, fontVariant: ['tabular-nums'] }]}>{text ? `⧗ ${text}` : 'Timpul a expirat'}</Text>;
+  return <Text style={[font.label, { color, fontVariant: ['tabular-nums'] }]}>{text ? `⧗ ${text}` : t('Timpul a expirat')}</Text>;
 }
 
 /**
@@ -49,9 +50,9 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
   const style = STATUS_STYLE[task.status];
 
   const confirmDelete = () =>
-    Alert.alert('Ștergi activitatea?', `„${task.title}” dispare definitiv. XP-ul deja primit rămâne.`, [
-      { text: 'Renunță', style: 'cancel', onPress: () => swipe.current?.close() },
-      { text: 'Șterge', style: 'destructive', onPress: () => actions.remove(task) },
+    Alert.alert(t('Ștergi activitatea?'), t('„{0}” dispare definitiv. XP-ul deja primit rămâne.', task.title), [
+      { text: t('Renunță'), style: 'cancel', onPress: () => swipe.current?.close() },
+      { text: t('Șterge'), style: 'destructive', onPress: () => actions.remove(task) },
     ]);
 
   const complete = () => {
@@ -64,30 +65,30 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
       {active && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Anulează activitatea"
+          accessibilityLabel={t('Anulează activitatea')}
           onPress={() => {
             swipe.current?.close();
             actions.cancel(task);
           }}
           style={[actionStyle, { backgroundColor: colors.panel2 }]}
         >
-          <Text style={[font.label, { color: colors.ink }]}>Anulează</Text>
+          <Text style={[font.label, { color: colors.ink }]}>{t('Anulează')}</Text>
         </Pressable>
       )}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Șterge activitatea"
+        accessibilityLabel={t('Șterge activitatea')}
         onPress={confirmDelete}
         style={[actionStyle, { backgroundColor: colors.blood }]}
       >
-        <Text style={[font.label, { color: '#fff7ee' }]}>Șterge</Text>
+        <Text style={[font.label, { color: '#fff7ee' }]}>{t('Șterge')}</Text>
       </Pressable>
     </View>
   );
 
   const leftActions = () => (
     <View style={[actionStyle, { backgroundColor: colors.heal, flex: 1, alignItems: 'flex-start', paddingLeft: space.xl }]}>
-      <Text style={[font.label, { color: '#0b0907', fontSize: 14 }]}>✓ Completă</Text>
+      <Text style={[font.label, { color: '#0b0907', fontSize: 14 }]}>{t('✓ Completă')}</Text>
     </View>
   );
 
@@ -114,12 +115,12 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${task.title}, ${TASK_STATUS_LABELS[task.status]}, ${DIFFICULTY_LABELS[task.difficulty]}`}
-        accessibilityHint="Apasă pentru acțiuni. Glisează la dreapta pentru Completă, la stânga pentru Anulează sau Șterge."
+        accessibilityLabel={`${task.title}, ${t(TASK_STATUS_LABELS[task.status])}, ${t(DIFFICULTY_LABELS[task.difficulty])}`}
+        accessibilityHint={t('Apasă pentru acțiuni. Glisează la dreapta pentru Completă, la stânga pentru Anulează sau Șterge.')}
         accessibilityActions={
           active
-            ? [{ name: 'complete', label: 'Completă' }, { name: 'cancel', label: 'Anulează' }, { name: 'delete', label: 'Șterge' }]
-            : [{ name: 'delete', label: 'Șterge' }]
+            ? [{ name: 'complete', label: t('Completă') }, { name: 'cancel', label: t('Anulează') }, { name: 'delete', label: t('Șterge') }]
+            : [{ name: 'delete', label: t('Șterge') }]
         }
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === 'complete') complete();
@@ -142,12 +143,12 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
           {active ? <Remaining deadline={task.deadlineAt} /> : null}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center' }}>
-          <Badge icon={style.icon} text={TASK_STATUS_LABELS[task.status]} color={colors[style.color]} />
+          <Badge icon={style.icon} text={t(TASK_STATUS_LABELS[task.status])} color={colors[style.color]} />
           <Text style={{ color: colors.muted, fontSize: 13 }}>
-            {task.difficulty === 'HARD' ? '♛ Boss' : DIFFICULTY_LABELS[task.difficulty]} · {formatDateTime(task.deadlineAt)}
+            {task.difficulty === 'HARD' ? t('♛ Boss') : t(DIFFICULTY_LABELS[task.difficulty])} · {formatDateTime(task.deadlineAt)}
           </Text>
-          {task.postponeCount > 0 && <Text style={{ color: colors.ember, fontSize: 13 }}>amânată ×{task.postponeCount}</Text>}
-          {task.recurrence && <Text style={{ color: colors.mana, fontSize: 13 }}>↻ {RECURRENCE_LABELS[task.recurrence]}</Text>}
+          {task.postponeCount > 0 && <Text style={{ color: colors.ember, fontSize: 13 }}>{t('amânată ×')}{task.postponeCount}</Text>}
+          {task.recurrence && <Text style={{ color: colors.mana, fontSize: 13 }}>↻ {t(RECURRENCE_LABELS[task.recurrence])}</Text>}
           {task.subtasks.length > 0 && (
             <Text style={{ color: colors.muted, fontSize: 13 }}>
               ☑ {task.subtasks.filter((s) => s.done).length}/{task.subtasks.length}
@@ -160,10 +161,10 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
             <SubtaskChecklist task={task} />
             {online && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                {active && <Button title="✓ Completă" onPress={complete} />}
-                {task.status === 'UPCOMING' && <Button title="Editează" variant="secondary" onPress={() => actions.edit(task)} />}
-                {active && <Button title="Anulează" variant="secondary" onPress={() => actions.cancel(task)} />}
-                <Button title="Șterge" variant="ghost" onPress={confirmDelete} />
+                {active && <Button title={t('✓ Completă')} onPress={complete} />}
+                {task.status === 'UPCOMING' && <Button title={t('Editează')} variant="secondary" onPress={() => actions.edit(task)} />}
+                {active && <Button title={t('Anulează')} variant="secondary" onPress={() => actions.cancel(task)} />}
+                <Button title={t('Șterge')} variant="ghost" onPress={confirmDelete} />
               </View>
             )}
           </View>

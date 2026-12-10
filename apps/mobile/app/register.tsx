@@ -6,6 +6,7 @@ import { Body, Button, Card, Field, FormError, Screen, Title } from '../src/comp
 import { fieldErrors } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth';
 import { validate } from '../src/lib/form';
+import { t } from '../src/lib/i18n';
 
 function deviceTimezone(): string {
   try {
@@ -38,12 +39,12 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen edges={['top', 'bottom']}>
-        <Title size={26}>Un erou nou</Title>
-        <Body muted>Primești 100 HP și pornești de la nivelul 1.</Body>
+        <Title size={26}>{t('Un erou nou')}</Title>
+        <Body muted>{t('Primești 100 HP și pornești de la nivelul 1.')}</Body>
         <Card>
           <FormError message={errors.form} />
           <Field
-            label="Email"
+            label={t('Email')}
             value={values.email}
             error={errors.email}
             autoCapitalize="none"
@@ -52,26 +53,26 @@ export default function RegisterScreen() {
             onChangeText={(email) => setValues({ ...values, email })}
           />
           <Field
-            label="Poreclă"
+            label={t('Poreclă')}
             value={values.nickname}
             error={errors.nickname}
             autoCapitalize="none"
             maxLength={20}
-            hint="3–20 caractere: litere, cifre și . _ -"
+            hint={t('3–20 caractere: litere, cifre și . _ -')}
             onChangeText={(nickname) => setValues({ ...values, nickname })}
           />
           <Field
-            label="Parolă"
+            label={t('Parolă')}
             value={values.password}
             error={errors.password}
             secureTextEntry
             autoComplete="new-password"
-            hint="Cel puțin 10 caractere."
+            hint={t('Cel puțin 10 caractere.')}
             onChangeText={(password) => setValues({ ...values, password })}
           />
-          <Button title="Creează contul" loading={busy} onPress={() => void submit()} />
+          <Button title={t('Creează contul')} loading={busy} onPress={() => void submit()} />
         </Card>
-        <Button title="Am deja cont" variant="ghost" onPress={() => router.back()} />
+        <Button title={t('Am deja cont')} variant="ghost" onPress={() => router.back()} />
       </Screen>
     </KeyboardAvoidingView>
   );

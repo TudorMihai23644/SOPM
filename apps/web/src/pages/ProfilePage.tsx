@@ -12,6 +12,8 @@ import { useAuth } from '../lib/auth';
 import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
 import { useFx } from '../lib/fx';
 import { formatDateTime } from '../lib/time';
+import { LanguagePicker } from '../components/LanguagePicker';
+import { t } from '../lib/i18n';
 
 function Section({ title, children, tone = 'gold' }: { title: string; children: ReactNode; tone?: 'gold' | 'blood' }) {
   const id = useId();
@@ -67,7 +69,7 @@ function ProfileForm({ me }: { me: MeDto }) {
     setSaving(true);
     try {
       queryClient.setQueryData(['me'], await api.updateProfile(data));
-      setSuccess('Profilul a fost salvat.');
+      setSuccess(t('Profilul a fost salvat.'));
     } catch (error) {
       setErrors(serverErrors(error));
     } finally {
@@ -78,9 +80,9 @@ function ProfileForm({ me }: { me: MeDto }) {
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
       <FormAlert errors={errors} success={success} />
-      <TextField label="Email" value={me.email} disabled hint="Emailul nu se poate schimba." />
+      <TextField label={t('Email')} value={me.email} disabled hint={t('Emailul nu se poate schimba.')} />
       <TextField
-        label="Poreclă"
+        label={t('Poreclă')}
         value={values.nickname}
         maxLength={20}
         error={errors.nickname}
@@ -88,7 +90,7 @@ function ProfileForm({ me }: { me: MeDto }) {
       />
       <div className="space-y-1.5">
         <label htmlFor={tzId} className="block font-display text-xs font-bold tracking-wider text-muted uppercase">
-          Fus orar
+          {t('Fus orar')}
         </label>
         <select
           id={tzId}
@@ -102,10 +104,10 @@ function ProfileForm({ me }: { me: MeDto }) {
             </option>
           ))}
         </select>
-        <p className="text-sm text-muted">Ziua de joc începe la 04:00 în acest fus orar (Stamina și ziua curată).</p>
+        <p className="text-sm text-muted">{t('Ziua de joc începe la 04:00 în acest fus orar (Stamina și ziua curată).')}</p>
       </div>
       <Button type="submit" loading={saving}>
-        Salvează profilul
+        {t('Salvează profilul')}
       </Button>
     </form>
   );
@@ -127,7 +129,7 @@ function PasswordForm() {
     try {
       await api.changePassword(data);
       setValues({ currentPassword: '', newPassword: '' });
-      setSuccess('Parola a fost schimbată. Celelalte dispozitive au fost deconectate.');
+      setSuccess(t('Parola a fost schimbată. Celelalte dispozitive au fost deconectate.'));
     } catch (error) {
       setErrors(serverErrors(error));
     } finally {
@@ -139,7 +141,7 @@ function PasswordForm() {
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
       <FormAlert errors={errors} success={success} />
       <TextField
-        label="Parola actuală"
+        label={t('Parola actuală')}
         type="password"
         autoComplete="current-password"
         value={values.currentPassword}
@@ -147,16 +149,16 @@ function PasswordForm() {
         onChange={(e) => setValues({ ...values, currentPassword: e.target.value })}
       />
       <TextField
-        label="Parola nouă"
+        label={t('Parola nouă')}
         type="password"
         autoComplete="new-password"
-        hint="Cel puțin 10 caractere."
+        hint={t('Cel puțin 10 caractere.')}
         value={values.newPassword}
         error={errors.newPassword}
         onChange={(e) => setValues({ ...values, newPassword: e.target.value })}
       />
       <Button type="submit" variant="secondary" loading={saving}>
-        Schimbă parola
+        {t('Schimbă parola')}
       </Button>
     </form>
   );
@@ -171,25 +173,29 @@ function Appearance() {
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="mb-2 font-display text-xs font-bold tracking-wider text-muted uppercase">Temă</legend>
+        <legend className="mb-2 font-display text-xs font-bold tracking-wider text-muted uppercase">{t('Limbă')}</legend>
+        <LanguagePicker />
+      </fieldset>
+      <fieldset>
+        <legend className="mb-2 font-display text-xs font-bold tracking-wider text-muted uppercase">{t('Temă')}</legend>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={option(settings.theme === 'dark')} aria-pressed={settings.theme === 'dark'} onClick={() => setSettings({ theme: 'dark' })}>
-            ☾ Întunecată
+            {t('☾ Întunecată')}
           </button>
           <button type="button" className={option(settings.theme === 'light')} aria-pressed={settings.theme === 'light'} onClick={() => setSettings({ theme: 'light' })}>
-            ☀ Deschisă
+            {t('☀ Deschisă')}
           </button>
         </div>
       </fieldset>
       <label className="flex min-h-11 cursor-pointer items-center gap-3">
         <input type="checkbox" className="h-5 w-5 accent-[#d9ab4a]" checked={settings.calm} onChange={(e) => setSettings({ calm: e.target.checked })} />
         <span>
-          <strong>Mod calm</strong> <span className="text-muted">fără animații și fără sunete</span>
+          <strong>{t('Mod calm')}</strong> <span className="text-muted">{t('fără animații și fără sunete')}</span>
         </span>
       </label>
       <label className="flex min-h-11 cursor-pointer items-center gap-3">
         <input type="checkbox" className="h-5 w-5 accent-[#d9ab4a]" checked={settings.sound} onChange={(e) => setSettings({ sound: e.target.checked })} />
-        <strong>Efecte sonore</strong>
+        <strong>{t('Efecte sonore')}</strong>
       </label>
     </div>
   );
@@ -212,7 +218,7 @@ function DataExport() {
       link.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Exportul a eșuat.');
+      setError(e instanceof Error ? e.message : t('Exportul a eșuat.'));
     } finally {
       setBusy(false);
     }
@@ -221,11 +227,11 @@ function DataExport() {
   return (
     <div className="space-y-3">
       <p className="text-muted">
-        Descarcă un fișier JSON cu profilul, activitățile, istoricul, registrul de recompense și participarea la Shared Quests.
+        {t('Descarcă un fișier JSON cu profilul, activitățile, istoricul, registrul de recompense și participarea la Shared Quests.')}
       </p>
       {error && <p role="alert" className="text-sm text-blood">✖ {error}</p>}
       <Button variant="secondary" loading={busy} onClick={() => void download()}>
-        ⤓ Exportă datele mele
+        {t('⤓ Exportă datele mele')}
       </Button>
     </div>
   );
@@ -242,7 +248,7 @@ function DeleteAccount() {
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!password) {
-      setErrors({ password: 'Introduceți parola pentru confirmare' });
+      setErrors({ password: t('Introduceți parola pentru confirmare') });
       return;
     }
     setBusy(true);
@@ -259,18 +265,17 @@ function DeleteAccount() {
   return (
     <>
       <p className="text-muted">
-        Ștergerea e definitivă: activitățile, istoricul și progresul dispar. Dacă ești într-o echipă, ieși din ea (conducerea trece mai
-        departe).
+        {t('Ștergerea e definitivă: activitățile, istoricul și progresul dispar. Dacă ești într-o echipă, ieși din ea (conducerea trece mai departe).')}
       </p>
       <Button variant="danger" className="mt-3" onClick={() => setOpen(true)}>
-        Șterge contul
+        {t('Șterge contul')}
       </Button>
-      <Modal open={open} title="Ștergi contul definitiv?" onClose={() => setOpen(false)}>
+      <Modal open={open} title={t('Ștergi contul definitiv?')} onClose={() => setOpen(false)}>
         <form className="space-y-4" onSubmit={onSubmit} noValidate>
           <FormAlert errors={errors} />
-          <p className="text-muted">Nu se poate anula. Confirmă cu parola ta.</p>
+          <p className="text-muted">{t('Nu se poate anula. Confirmă cu parola ta.')}</p>
           <TextField
-            label="Parola"
+            label={t('Parola')}
             type="password"
             autoComplete="current-password"
             value={password}
@@ -280,10 +285,10 @@ function DeleteAccount() {
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Renunță
+              {t('Renunță')}
             </Button>
             <Button type="submit" variant="danger" loading={busy}>
-              Șterge definitiv
+              {t('Șterge definitiv')}
             </Button>
           </div>
         </form>
@@ -296,10 +301,10 @@ export function ProfilePage({ initialUser }: { initialUser: MeDto }) {
   const { data: me = initialUser } = useQuery({ queryKey: ['me'], queryFn: api.me, initialData: initialUser });
   const stats = [
     ['Nivel', me.level],
-    ['XP total', me.xpTotal],
-    ['Viață', `${me.hp} / ${me.hpMax}`],
+    [t('XP total'), me.xpTotal],
+    [t('Viață'), `${me.hp} / ${me.hpMax}`],
     ['Aur', `◈ ${me.coins}`],
-    ['Serie', `${me.streakDays} zile`],
+    ['Serie', t('{0} zile', me.streakDays)],
   ] as const;
 
   return (
@@ -308,7 +313,7 @@ export function ProfilePage({ initialUser }: { initialUser: MeDto }) {
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
         <div>
           <h1 className="glow-gold font-display text-2xl font-bold text-gold">{me.nickname}</h1>
-          <p className="mt-1 text-muted">Erou din {formatDateTime(me.createdAt)}</p>
+          <p className="mt-1 text-muted">{t('Erou din')}{' '}{formatDateTime(me.createdAt)}</p>
         </div>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {stats.map(([label, value]) => (
@@ -318,22 +323,22 @@ export function ProfilePage({ initialUser }: { initialUser: MeDto }) {
             </div>
           ))}
         </dl>
-        <Section title="Profil">
+        <Section title={t('Profil')}>
           <ProfileForm me={me} />
         </Section>
-        <Section title="Realizări">
+        <Section title={t('Realizări')}>
           <AchievementList me={me} />
         </Section>
-        <Section title="Aspect și accesibilitate">
+        <Section title={t('Aspect și accesibilitate')}>
           <Appearance />
         </Section>
-        <Section title="Parolă">
+        <Section title={t('Parolă')}>
           <PasswordForm />
         </Section>
-        <Section title="Datele mele">
+        <Section title={t('Datele mele')}>
           <DataExport />
         </Section>
-        <Section title="Zona periculoasă" tone="blood">
+        <Section title={t('Zona periculoasă')} tone="blood">
           <DeleteAccount />
         </Section>
       </main>
