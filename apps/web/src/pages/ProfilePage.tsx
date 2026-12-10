@@ -231,13 +231,13 @@ function Appearance() {
         </div>
       </fieldset>
       <label className="flex min-h-11 cursor-pointer items-center gap-3">
-        <input type="checkbox" className="h-5 w-5 accent-[#d9ab4a]" checked={settings.calm} onChange={(e) => setSettings({ calm: e.target.checked })} />
+        <input type="checkbox" className="h-5 w-5 accent-[#ea5a72]" checked={settings.calm} onChange={(e) => setSettings({ calm: e.target.checked })} />
         <span>
           <strong>{t('Mod calm')}</strong> <span className="text-muted">{t('fără animații și fără sunete')}</span>
         </span>
       </label>
       <label className="flex min-h-11 cursor-pointer items-center gap-3">
-        <input type="checkbox" className="h-5 w-5 accent-[#d9ab4a]" checked={settings.sound} onChange={(e) => setSettings({ sound: e.target.checked })} />
+        <input type="checkbox" className="h-5 w-5 accent-[#ea5a72]" checked={settings.sound} onChange={(e) => setSettings({ sound: e.target.checked })} />
         <strong>{t('Efecte sonore')}</strong>
       </label>
     </div>

@@ -152,7 +152,7 @@ export function TaskForm({ task, onSubmit, onCancel }: TaskFormProps) {
                     value={difficulty}
                     checked={values.difficulty === difficulty}
                     onChange={() => setValues({ ...values, difficulty })}
-                    className="accent-[#d9ab4a]"
+                    className="accent-[#ea5a72]"
                   />
                   {difficulty === 'HARD' ? t('♛ Boss') : t(DIFFICULTY_LABELS[difficulty])}
                 </span>

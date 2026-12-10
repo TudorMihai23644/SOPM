@@ -20,13 +20,13 @@ export function Torch({ position }: { position: [number, number, number] }) {
     <group position={position}>
       <mesh position={[0, 0.9, 0]}>
         <cylinderGeometry args={[0.04, 0.06, 1.8, 8]} />
-        <meshStandardMaterial color="#3a2a1d" roughness={1} />
+        <meshStandardMaterial color="#2a0d12" roughness={1} />
       </mesh>
       <mesh ref={flame} position={[0, 1.9, 0]}>
         <sphereGeometry args={[0.11, 12, 12]} />
-        <meshBasicMaterial color="#ffb347" toneMapped={false} />
+        <meshBasicMaterial color="#ff5a5a" toneMapped={false} />
       </mesh>
-      <pointLight ref={light} position={[0, 2, 0.2]} color="#ff9a3c" distance={7} decay={1.6} />
+      <pointLight ref={light} position={[0, 2, 0.2]} color="#ff3d4f" distance={7} decay={1.6} />
     </group>
   );
 }
@@ -80,7 +80,7 @@ export function CoinBurst({ origin }: { origin: [number, number, number] }) {
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, COINS]} visible={false} castShadow>
       <cylinderGeometry args={[0.07, 0.07, 0.02, 12]} />
-      <meshStandardMaterial color="#e3b75a" metalness={0.9} roughness={0.25} emissive="#5a3a08" />
+      <meshStandardMaterial color="#e0475f" metalness={0.9} roughness={0.25} emissive="#4a0a18" />
     </instancedMesh>
   );
 }
@@ -115,7 +115,7 @@ export function LevelUpPillar({ position }: { position: [number, number, number]
   return (
     <mesh ref={mesh} position={[position[0], 2.5, position[2]]}>
       <cylinderGeometry args={[0.55, 0.75, 5, 24, 1, true]} />
-      <meshBasicMaterial color={new Color('#f0c76c')} transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial color={new Color('#ff8fa3')} transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </mesh>
   );
 }

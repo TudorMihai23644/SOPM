@@ -12,7 +12,7 @@ export function Countdown({ deadline }: { deadline: string }) {
   }, []);
 
   const ms = new Date(deadline).getTime() - now;
-  if (ms <= 0) return <span className="font-display text-xs font-bold tracking-wider text-blood uppercase">{t('Timpul a expirat')}</span>;
+  if (ms <= 0) return <span className="inline-flex rounded-full bg-blood/15 px-2.5 py-1 text-xs font-bold text-blood">{t('Timpul a expirat')}</span>;
 
   const totalSeconds = Math.floor(ms / 1000);
   const days = Math.floor(totalSeconds / 86_400);
@@ -23,7 +23,9 @@ export function Countdown({ deadline }: { deadline: string }) {
 
   return (
     <span
-      className={`font-display text-xs font-bold tracking-wider tabular-nums ${urgent ? 'animate-flicker text-blood' : days === 0 ? 'text-ember' : 'text-muted'}`}
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+        urgent ? 'animate-flicker bg-blood/15 text-blood' : days === 0 ? 'bg-ember/15 text-ember' : 'bg-white/[0.06] text-muted'
+      }`}
     >
       ⧗ {days > 0 ? t('{0}z {1}h', days, pad(hours)) : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`}
     </span>

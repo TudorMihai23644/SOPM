@@ -24,7 +24,7 @@ export function UndoToast({ message, until, onUndo, onExpire }: UndoToastProps) 
   }, [until]);
 
   return (
-    <div role="status" className="panel fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-md items-center justify-between gap-4 border-gold px-4 py-3">
+    <div role="status" className="panel fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 lg:bottom-4 mx-auto flex max-w-md items-center justify-between gap-4 border-gold px-4 py-3">
       <span className="text-ink">{message}</span>
       <button
         type="button"

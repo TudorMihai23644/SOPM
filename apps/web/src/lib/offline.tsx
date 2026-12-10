@@ -43,7 +43,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-gold bg-abyss/95 px-4 py-2 text-center text-sm text-ink shadow-[0_-6px_20px_rgb(0_0_0/0.6)]"
+      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 lg:bottom-0 border-t-2 border-gold bg-abyss/95 px-4 py-2 text-center text-sm text-ink shadow-[0_-6px_20px_rgb(0_0_0/0.6)]"
     >
       <strong className="font-display text-gold">{t('Ești offline.')}</strong>{' '}{t('Vezi ultimele date salvate')}
       {synced ? <> ({formatDateTime(new Date(synced).toISOString())})</> : null}{t('. Acțiunile revin când se reface conexiunea.')}

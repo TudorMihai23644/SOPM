@@ -35,14 +35,14 @@ export function Greeting({ me }: { me: MeDto }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
+        <h1 className="font-display text-2xl font-bold text-ink sm:text-4xl">
           {greeting(now.getHours())}, <span className="glow-gold text-gold">{me.nickname}</span>
         </h1>
         <p className="mt-1 text-muted first-letter:uppercase">
           {date} · {tasks.length === 1 ? t('o misiune cere atenția ta') : t('{0} misiuni cer atenția ta', tasks.length)}
         </p>
       </div>
-      <div className="flex gap-2">
+      <div className="hidden gap-2 sm:flex">
         <Link to="/istoric" className={`${pill} border border-white/15 bg-white/[0.06] text-ink backdrop-blur-md hover:bg-white/10`}>
           <span aria-hidden="true">⟲</span> {t('Cronică')}
         </Link>
@@ -113,7 +113,7 @@ export function HeroCard({ me }: { me: MeDto }) {
   return (
     <section
       aria-label={t('Starea eroului')}
-      className="panel relative h-full overflow-hidden rounded-[26px] border-white/15 p-6 sm:p-8"
+      className="panel relative h-full overflow-hidden rounded-[26px] border-white/15 p-5 sm:p-8"
       style={{
         background:
           'radial-gradient(120% 90% at 85% 20%, rgb(255 255 255 / 0.12), transparent 55%), linear-gradient(135deg, #9b1f3b 0%, #6a1228 45%, #2a0711 100%)',
@@ -126,7 +126,7 @@ export function HeroCard({ me }: { me: MeDto }) {
             {t('Nivelul {0}', me.level)} · {tasks.length === 1 ? t('o misiune activă') : t('{0} misiuni active', tasks.length)}
             {badge && <span title={t(badge.name)}>{badge.icon}</span>}
           </p>
-          <h2 className="mt-4 font-display text-3xl leading-tight font-bold text-white sm:text-4xl">{headline}</h2>
+          <h2 className="mt-4 font-display text-2xl leading-tight font-bold text-white sm:text-4xl">{headline}</h2>
           <p className="mt-3 max-w-md text-white/75">
             {t('{0}% din drumul spre nivelul {1}.', percent, me.level + 1)}{' '}
             {overdue > 0 ? t('{0} restante te rănesc, {1} în curs.', overdue, upcoming) : t('Nicio misiune restantă. Ține-o tot așa.')}
@@ -134,7 +134,7 @@ export function HeroCard({ me }: { me: MeDto }) {
 
           <dl className="mt-6 flex flex-wrap gap-y-3">
             {stats.map(([value, label], i) => (
-              <div key={label} className={`pr-6 ${i > 0 ? 'border-l border-white/20 pl-6' : ''}`}>
+              <div key={label} className={`pr-4 sm:pr-6 ${i > 0 ? 'border-l border-white/20 pl-4 sm:pl-6' : ''}`}>
                 <dd className="font-display text-2xl font-bold text-white tabular-nums">{value}</dd>
                 <dt className="text-xs text-white/65">{label}</dt>
               </div>
@@ -156,7 +156,7 @@ export function HeroCard({ me }: { me: MeDto }) {
           )}
         </div>
 
-        <div className="relative self-center">
+        <div className="relative hidden self-center sm:block">
           <Ring percent={percent}>
             <p className="font-display text-4xl font-bold text-white tabular-nums">{percent}%</p>
             <p className="text-xs text-white/70">{t('spre nivelul {0}', me.level + 1)}</p>
@@ -268,7 +268,7 @@ interface TileProps {
 function Tile({ icon, label, value, suffix, note, chip, percent, bar = 'bg-gold', featured }: TileProps) {
   return (
     <div
-      className={`panel tilt flex flex-col rounded-[22px] p-5 ${featured ? 'border-white/15' : ''}`}
+      className={`panel tilt flex flex-col rounded-[22px] p-4 sm:p-5 ${featured ? 'border-white/15' : ''}`}
       style={featured ? { background: 'linear-gradient(145deg, #a3203f 0%, #5e0f22 60%, #2a0711 100%)' } : undefined}
     >
       <div className="flex items-center justify-between">
@@ -279,7 +279,7 @@ function Tile({ icon, label, value, suffix, note, chip, percent, bar = 'bg-gold'
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${featured ? 'bg-white/20 text-white' : 'bg-white/[0.06] text-muted'}`}>{chip}</span>
         )}
       </div>
-      <p className={`mt-4 font-display text-3xl font-bold tabular-nums ${featured ? 'text-white' : 'text-ink'}`}>
+      <p className={`mt-3 font-display text-2xl font-bold tabular-nums sm:mt-4 sm:text-3xl ${featured ? 'text-white' : 'text-ink'}`}>
         <CountUp value={value} />
         {suffix && <span className={`text-base ${featured ? 'text-white/60' : 'text-muted'}`}>{suffix}</span>}
       </p>
@@ -298,7 +298,7 @@ function Tile({ icon, label, value, suffix, note, chip, percent, bar = 'bg-gold'
 export function StatTiles({ me }: { me: MeDto }) {
   const stamina = me.staminaMax - me.staminaUsed;
   return (
-    <section aria-label={t('Statistici')} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <section aria-label={t('Statistici')} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <Tile
         icon="♥"
         label={t('Viață')}

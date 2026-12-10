@@ -8,9 +8,9 @@ interface StatBarProps {
 }
 
 const FILL = {
-  xp: 'from-[#f0c76c] via-[#d9ab4a] to-[#8a5f1c]',
+  xp: 'from-[#ff8fa3] via-[#ea5a72] to-[#8a5f1c]',
   hp: 'from-[#e5525a] via-[#d0323b] to-[#6e141a]',
-  stamina: 'from-[#79b0ee] via-[#4f8fd6] to-[#1f4f8a]',
+  stamina: 'from-[#79b0ee] via-[#d8405f] to-[#1f4f8a]',
 };
 const LABEL = { xp: 'text-coin', hp: 'text-blood', stamina: 'text-mana' };
 

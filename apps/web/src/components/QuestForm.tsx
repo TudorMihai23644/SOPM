@@ -114,7 +114,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
                 name="quest-difficulty"
                 checked={values.difficulty === difficulty}
                 onChange={() => setValues({ ...values, difficulty })}
-                className="accent-[#d9ab4a]"
+                className="accent-[#ea5a72]"
               />
               {t(DIFFICULTY_LABELS[difficulty])}
             </label>
@@ -136,7 +136,7 @@ export function QuestForm({ members, onSubmit, onCancel }: QuestFormProps) {
                 type="checkbox"
                 checked={values.participantIds.includes(m.userId)}
                 onChange={() => toggle(m.userId)}
-                className="h-4 w-4 accent-[#d9ab4a]"
+                className="h-4 w-4 accent-[#ea5a72]"
               />
               <span className="font-bold">{m.nickname}</span>
               <span className="text-sm text-muted">{t('nv.')}{' '}{m.level}</span>

@@ -5,7 +5,6 @@ import { useFx } from '../lib/fx';
 import { consumeSilentUpdate } from '../lib/player';
 import { activeTasksQuery } from '../lib/queries';
 import { emitScene, supportsWebGL } from '../scene/events';
-import { Orb } from './Orb';
 import { HeroPortrait, moodForHp } from './Portrait';
 import { t } from '../lib/i18n';
 
@@ -63,12 +62,23 @@ export function Hud({ me }: { me: MeDto }) {
 
   return (
     <section aria-label={t('Arena eroului')} className={`panel overflow-hidden rounded-[26px] ${shaking && !show3d ? 'animate-shake border-blood' : ''}`}>
-      <div className="relative h-64 sm:h-80">
+      <div className="relative h-52 sm:h-72">
         {show3d ? <Suspense fallback={portrait}>{<HeroScene enemies={enemies} />}</Suspense> : portrait}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-2 sm:p-3">
-          <Orb label={t('Viață')} value={me.hp} max={me.hpMax} kind="life" compact />
-          <Orb label={t('Stamina')} value={me.staminaMax - me.staminaUsed} max={me.staminaMax} kind="stamina" compact />
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4">
+          <p className="font-display text-lg font-bold text-ink drop-shadow">{t('Arena')}</p>
+          <p
+            className={`rounded-full px-3 py-1 text-xs font-bold backdrop-blur-md ${
+              enemies.length > 0 ? 'bg-blood/25 text-blood' : 'bg-white/10 text-ink/80'
+            }`}
+          >
+            {enemies.length === 0
+              ? t('Liniște în tabără')
+              : enemies.length === 1
+                ? t('☠ un monstru în arenă')
+                : t('☠ {0} monștri în arenă', enemies.length)}
+          </p>
         </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent" aria-hidden="true" />
       </div>
     </section>
   );

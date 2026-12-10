@@ -49,10 +49,10 @@ export const HP_POTION_ID = 'hp-potion';
 
 /** Catalogul, cu prețurile inițiale din Specificații (teme 100–200, insigne 50–150, haine 80–300). */
 export const SHOP_ITEMS: readonly ShopItemDef[] = [
-  { id: 'theme-ember', kind: 'THEME', slot: 'theme', name: 'Forja de jar', description: 'Paletă de cărbune și flăcări.', price: 100, minLevel: 1, icon: '🔥', maxOwned: 1 },
-  { id: 'theme-frost', kind: 'THEME', slot: 'theme', name: 'Cetatea de ger', description: 'Paletă rece, de gheață și oțel albastru.', price: 150, minLevel: 1, icon: '❄', maxOwned: 1 },
-  { id: 'theme-forest', kind: 'THEME', slot: 'theme', name: 'Codrul vechi', description: 'Paletă de mușchi și frunze.', price: 150, minLevel: 2, icon: '🌲', maxOwned: 1 },
-  { id: 'theme-royal', kind: 'THEME', slot: 'theme', name: 'Purpura regală', description: 'Paletă de violet și aur, pentru eroii încercați.', price: 200, minLevel: 5, icon: '👑', maxOwned: 1 },
+  { id: 'theme-ember', kind: 'THEME', slot: 'theme', name: 'Forja de jar', description: 'Paletă de cărbune și jar roșu.', price: 100, minLevel: 1, icon: '🔥', maxOwned: 1 },
+  { id: 'theme-frost', kind: 'THEME', slot: 'theme', name: 'Cetatea de obsidian', description: 'Paletă de negru adânc și roșu stins.', price: 150, minLevel: 1, icon: '🖤', maxOwned: 1 },
+  { id: 'theme-forest', kind: 'THEME', slot: 'theme', name: 'Trandafirul negru', description: 'Paletă de catifea neagră și petale roșii.', price: 150, minLevel: 2, icon: '🥀', maxOwned: 1 },
+  { id: 'theme-royal', kind: 'THEME', slot: 'theme', name: 'Coroana de rubin', description: 'Paletă de rubin și negru, pentru eroii încercați.', price: 200, minLevel: 5, icon: '👑', maxOwned: 1 },
 
   { id: 'badge-quill', kind: 'BADGE', slot: 'badge', name: 'Pana cronicarului', description: 'Pentru cine își notează fiecare misiune.', price: 50, minLevel: 1, icon: '🪶', maxOwned: 1 },
   { id: 'badge-skull', kind: 'BADGE', slot: 'badge', name: 'Vânătorul de schelete', description: 'Teroarea misiunilor ratate.', price: 100, minLevel: 2, icon: '💀', maxOwned: 1 },
@@ -163,19 +163,19 @@ export interface ThemePalette {
 
 export const THEME_PALETTES: Record<string, { dark: ThemePalette; light: ThemePalette }> = {
   'theme-ember': {
-    dark: { bg: '#0d0605', panel: '#1b0d0a', panel2: '#2a1410', line: '#5a2a1e', gold: '#f0913f', ember: '#ff6a2a' },
-    light: { bg: '#f7ebe3', panel: '#fcf5f0', panel2: '#f1dccd', line: '#d4a183', gold: '#8f390a', ember: '#a3330a' },
+    dark: { bg: '#0c0505', panel: '#1b0a0a', panel2: '#2a1111', line: '#5c2222', gold: '#ff5a4a', ember: '#ff3b2f' },
+    light: { bg: '#f7eaea', panel: '#fdf6f6', panel2: '#f1dada', line: '#d49a9a', gold: '#9a1a12', ember: '#a3180e' },
   },
   'theme-frost': {
-    dark: { bg: '#070a0e', panel: '#0f151c', panel2: '#172230', line: '#2f4559', gold: '#8cc7f0', ember: '#5fb0d8' },
-    light: { bg: '#eef3f7', panel: '#f8fbfd', panel2: '#dde8f0', line: '#9db7cc', gold: '#1d5a85', ember: '#22618a' },
+    dark: { bg: '#040203', panel: '#0d0708', panel2: '#170b0e', line: '#3d1a20', gold: '#d94a5f', ember: '#b8283e' },
+    light: { bg: '#f3eeef', panel: '#fbf8f8', panel2: '#e6dcde', line: '#b9a0a5', gold: '#6e1024', ember: '#7a1426' },
   },
   'theme-forest': {
-    dark: { bg: '#070b07', panel: '#0f170f', panel2: '#182418', line: '#2f4a2c', gold: '#b5d36a', ember: '#8fbf50' },
-    light: { bg: '#eef3e6', panel: '#f8fbf2', panel2: '#e0ead0', line: '#a7bf8a', gold: '#3e6115', ember: '#4d6b1a' },
+    dark: { bg: '#0a0307', panel: '#170911', panel2: '#25101b', line: '#5a1a33', gold: '#ff4f7b', ember: '#e0305e' },
+    light: { bg: '#f7eaef', panel: '#fdf6f9', panel2: '#f0d9e2', line: '#d29ab0', gold: '#8e1440', ember: '#9a1846' },
   },
   'theme-royal': {
-    dark: { bg: '#0b0710', panel: '#150e1d', panel2: '#21162d', line: '#45305c', gold: '#dcb85e', ember: '#b88ae6' },
-    light: { bg: '#f2eef7', panel: '#faf8fc', panel2: '#e6def0', line: '#b9a3d1', gold: '#6b4a00', ember: '#64469f' },
+    dark: { bg: '#0b0204', panel: '#1a060b', panel2: '#2b0a13', line: '#6a1426', gold: '#ff2e4c', ember: '#ff6b81' },
+    light: { bg: '#f8e9ec', panel: '#fdf5f7', panel2: '#f2d6dc', line: '#d8909f', gold: '#9e0f26', ember: '#a8162f' },
   },
 };

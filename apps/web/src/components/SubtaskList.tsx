@@ -47,7 +47,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
     <div className="mt-3 space-y-1.5">
       {task.subtasks.length > 0 && (
         <>
-          <p className="font-display text-xs font-bold tracking-wider text-muted uppercase">
+          <p className="text-xs font-bold text-muted">
             {t('Pași')}{' '}{done}/{task.subtasks.length}
           </p>
           <ul className="space-y-1">
@@ -59,7 +59,7 @@ export function SubtaskList({ task }: { task: TaskDto }) {
                     checked={s.done}
                     disabled={!active || busy}
                     onChange={() => void run(() => api.tasks.updateSubtask(task.id, s.id, { done: !s.done }))}
-                    className="h-4 w-4 accent-[#d9ab4a]"
+                    className="h-4 w-4 accent-[#ea5a72]"
                   />
                   <span className={s.done ? 'text-muted line-through' : 'text-ink'}>{s.title}</span>
                 </label>
@@ -90,10 +90,10 @@ export function SubtaskList({ task }: { task: TaskDto }) {
             maxLength={120}
             placeholder={t('+ Adaugă un pas')}
             onChange={(e) => setTitle(e.target.value)}
-            className="min-h-9 flex-1 rounded-lg border border-line bg-abyss/60 px-2 text-sm text-ink outline-none focus:border-gold"
+            className="min-h-9 flex-1 rounded-xl border border-dashed border-white/15 bg-transparent px-3 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-solid focus:border-gold focus:bg-white/[0.03]"
           />
           {title.trim() && (
-            <button type="submit" disabled={busy} className="min-h-9 px-3 font-display text-xs font-bold text-gold uppercase">
+            <button type="submit" disabled={busy} className="min-h-9 rounded-full bg-gold/15 px-3 text-xs font-bold text-gold">
               {t('Adaugă')}
             </button>
           )}

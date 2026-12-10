@@ -116,13 +116,31 @@ export function QuestLog() {
 
   return (
     <section aria-labelledby="quests-title" className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="quests-title" className="glow-gold font-display text-2xl font-bold text-gold">
-          {t('Tabla de misiuni')}
-        </h2>
-        <Button onClick={() => setDialog({ kind: 'create' })} disabled={!online}>
-          {t('+ Misiune nouă')}
-        </Button>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="quests-title" className="font-display text-2xl font-bold text-ink">
+            {t('Tabla de misiuni')}
+          </h2>
+          {items.length > 0 && (
+            <p className="mt-0.5 text-sm text-muted">
+              {items.length === 1 ? t('o misiune activă') : t('{0} misiuni active', items.length)}
+              {overdue.length > 0 && (
+                <>
+                  {' · '}
+                  <span className="text-blood">{t('{0} restante', overdue.length)}</span>
+                </>
+              )}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setDialog({ kind: 'create' })}
+          disabled={!online}
+          className="btn inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-panel shadow-[0_8px_24px_rgb(0_0_0/0.4)] transition disabled:opacity-50"
+        >
+          <span aria-hidden="true">+</span> {t('Misiune nouă')}
+        </button>
       </div>
 
       {error && (
@@ -143,8 +161,8 @@ export function QuestLog() {
           </button>
         </p>
       ) : items.length === 0 ? (
-        <div className="panel border-dashed p-10 text-center">
-          <p className="font-display text-xl text-gold">{t('Tabla e goală')}</p>
+        <div className="panel rounded-[22px] border-dashed p-10 text-center">
+          <p className="font-display text-xl font-bold text-ink">{t('Tabla e goală')}</p>
           <p className="mt-3 text-muted">
             {t('Scrie o misiune cu termen și dificultate. Îndeplinește-o la timp ca să câștigi experiență și aur și să-ți ții seria.')}
           </p>
@@ -169,7 +187,7 @@ export function QuestLog() {
 
       {completed.length > 0 && (
         <details>
-          <summary className="flex min-h-11 cursor-pointer items-center font-display font-bold text-heal">
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-[0.2em] text-heal uppercase">
             {t('✓ Îndeplinite (')}{completed.length})
           </summary>
           <ul className="mt-2 space-y-3">{completed.map(card)}</ul>
@@ -177,7 +195,7 @@ export function QuestLog() {
       )}
       {cancelled.length > 0 && (
         <details>
-          <summary className="flex min-h-11 cursor-pointer items-center font-display font-bold text-muted">
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-[0.2em] text-muted uppercase">
             {t('✕ Abandonate (')}{cancelled.length})
           </summary>
           <ul className="mt-2 space-y-3">{cancelled.map(card)}</ul>
@@ -240,12 +258,12 @@ export function QuestLog() {
 function TaskGroup({ title, count, hint, tone, children }: { title: string; count: number; hint?: string; tone: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className={`ornament font-display text-lg font-bold ${tone}`}>
-        <span>
-          {title} <span className="text-muted">({count})</span>
-        </span>
+      <h3 className={`flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase ${tone}`}>
+        {title}
+        <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] tracking-normal text-muted">{count}</span>
+        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
       </h3>
-      {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+      {hint && <p className="mt-1.5 text-sm text-muted">{hint}</p>}
       <ul className="mt-3 space-y-3">{children}</ul>
     </div>
   );

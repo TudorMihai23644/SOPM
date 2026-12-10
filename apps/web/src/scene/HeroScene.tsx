@@ -74,13 +74,13 @@ function ResponsiveCamera() {
 function Dungeon() {
   return (
     <>
-      <color attach="background" args={['#0b0907']} />
-      <fog attach="fog" args={['#0b0907', 7, 15]} />
-      <ambientLight intensity={0.5} color="#8a7a66" />
+      <color attach="background" args={['#0a0406']} />
+      <fog attach="fog" args={['#0a0406', 7, 15]} />
+      <ambientLight intensity={0.5} color="#7a4a52" />
       <directionalLight
         position={[-3, 6, 4]}
         intensity={1.5}
-        color="#ffd9a0"
+        color="#ffc9cf"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-5}
@@ -88,20 +88,20 @@ function Dungeon() {
         shadow-camera-top={5}
         shadow-camera-bottom={-5}
       />
-      <hemisphereLight args={['#4a3a28', '#0b0907', 0.4]} />
+      <hemisphereLight args={['#3a1018', '#0a0406', 0.4]} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[9, 48]} />
-        <meshStandardMaterial color="#2a221b" roughness={1} />
+        <meshStandardMaterial color="#1f0b10" roughness={1} />
       </mesh>
       <mesh position={[0, 3, -3.5]}>
         <planeGeometry args={[22, 7]} />
-        <meshStandardMaterial color="#17120e" roughness={1} />
+        <meshStandardMaterial color="#12060a" roughness={1} />
       </mesh>
 
       <Torch position={[-3.4, 0, -2.2]} />
       <Torch position={[3.8, 0, -2.2]} />
-      <Sparkles count={40} scale={[10, 3.5, 4]} position={[0, 1.8, -1]} size={2.2} speed={0.35} color="#e07b2a" opacity={0.7} />
+      <Sparkles count={40} scale={[10, 3.5, 4]} position={[0, 1.8, -1]} size={2.2} speed={0.35} color="#ff3d4f" opacity={0.7} />
       <ContactShadows position={[0, 0.01, 0]} opacity={0.6} scale={12} blur={2.4} far={3} />
     </>
   );

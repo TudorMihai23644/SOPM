@@ -44,12 +44,12 @@ export function Orb({ label, value, max, kind, compact = false }: OrbProps & { c
             <circle cx="50" cy="50" r="42" />
           </clipPath>
         </defs>
-        <circle cx="50" cy="50" r="46" fill="#120d0a" stroke="#4a3a28" strokeWidth="4" />
+        <circle cx="50" cy="50" r="46" fill="#120d0a" stroke="#3a1018" strokeWidth="4" />
         <g clipPath={`url(#${id}-clip)`}>
           <rect x="0" y={8 + (84 * level) / 100} width="100" height="100" fill={`url(#${id}-fill)`} className="transition-[y] duration-700" />
         </g>
         <circle cx="50" cy="50" r="42" fill={`url(#${id}-glass)`} />
-        <circle cx="50" cy="50" r="46" fill="none" stroke="#d9ab4a" strokeOpacity="0.55" strokeWidth="1.5" />
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#ea5a72" strokeOpacity="0.55" strokeWidth="1.5" />
         <text x="50" y="56" textAnchor="middle" className="font-display" fontSize="18" fontWeight="700" fill="#ecdfc4" stroke="#000" strokeWidth="0.6" paintOrder="stroke">
           {value}
         </text>

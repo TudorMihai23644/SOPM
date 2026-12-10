@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useFx } from '../lib/fx';
 import { activeTasksQuery } from '../lib/queries';
-import { Button } from './Button';
 import { Logo } from './Logo';
 import { HeroPortrait, moodForHp } from './Portrait';
 import { t } from '../lib/i18n';
@@ -95,9 +94,9 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
 
 const ALL_ITEMS = SECTIONS.flatMap((s) => s.items);
 
-const topLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 shrink-0 items-center rounded-full px-3 font-display text-xs font-bold tracking-wider uppercase ${
-    isActive ? 'bg-ink text-panel' : 'text-muted hover:text-ink'
+const tabClass = ({ isActive }: { isActive: boolean }) =>
+  `flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold transition ${
+    isActive ? 'text-gold [&_svg]:drop-shadow-[0_0_8px_var(--color-gold)]' : 'text-muted hover:text-ink'
   }`;
 
 const sideLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -155,6 +154,15 @@ export function AppHeader() {
   const { data: me = initial } = useQuery({ queryKey: ['me'], queryFn: api.me, initialData: initial, enabled: !!initial });
   const { data: tasks } = useQuery(activeTasksQuery);
   const overdue = (tasks?.items ?? []).filter((task) => task.status === 'OVERDUE').length;
+  // Meniul de pe telefon se închide la o atingere în afara lui.
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
   const badges: Record<string, ReactNode> = {
     '/': overdue > 0 && (
       <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-blood px-1.5 text-xs font-bold text-white" aria-label={t('{0} restante', overdue)}>
@@ -221,24 +229,69 @@ export function AppHeader() {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 border-b border-line bg-abyss/90 backdrop-blur-xl lg:hidden">
-        <div className="flex items-center justify-between gap-2 px-4 py-2">
+      {/* Telefon: bară subțire sus, cu meniul de setări, și bara de file jos, ca într-o aplicație. */}
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-abyss/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
+        <div className="flex h-14 items-center justify-between gap-2 px-4">
           <Logo />
           <div className="flex items-center gap-2">
-            <Toggles />
-            <Button variant="ghost" onClick={() => void logout()}>
-              {t('Ieși')}
-            </Button>
+            {me && (
+              <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-bold text-coin tabular-nums" aria-label={t('{0} monede de aur', me.coins)}>
+                ◈ {me.coins}
+              </span>
+            )}
+            <details ref={menu} className="group relative">
+              <summary
+                className="grid h-10 w-10 cursor-pointer list-none place-items-center overflow-hidden rounded-full bg-gradient-to-br from-wine to-abyss ring-2 ring-gold/40 [&::-webkit-details-marker]:hidden"
+                aria-label={t('Setări')}
+              >
+                {me ? (
+                  <HeroPortrait mood={moodForHp(me.hp)} size={40} equipped={me.equipped} appearance={me.appearance} caption={false} />
+                ) : (
+                  <span aria-hidden="true">☰</span>
+                )}
+              </summary>
+              <div className="absolute top-12 right-0 z-40 w-64 space-y-3 rounded-2xl border border-white/10 bg-panel p-3 shadow-[0_18px_40px_rgb(0_0_0/0.6)]">
+                {me && (
+                  <div className="px-1">
+                    <p className="truncate font-display text-sm font-bold text-ink">{me.nickname}</p>
+                    <p className="text-xs text-muted">
+                      {t('Nivelul')} {me.level} · {me.hp}/{me.hpMax} ♥
+                    </p>
+                  </div>
+                )}
+                <Toggles />
+                <button type="button" onClick={() => void logout()} className={sideLinkClass({ isActive: false }) + ' w-full'}>
+                  <Icon name="logout" />
+                  <span>{t('Ieși')}</span>
+                </button>
+              </div>
+            </details>
           </div>
         </div>
-        <nav aria-label={t('Navigare principală')} className="flex gap-1 overflow-x-auto px-3 pb-2">
-          {ALL_ITEMS.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={topLinkClass}>
-              {t(item.label)}
-            </NavLink>
-          ))}
-        </nav>
       </header>
+
+      <nav
+        aria-label={t('Navigare principală')}
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-abyss/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
+        <ul className="mx-auto grid max-w-md grid-cols-5">
+          {ALL_ITEMS.map((item) => (
+            <li key={item.to}>
+              <NavLink to={item.to} end={item.end} className={tabClass}>
+                <span className="relative">
+                  <Icon name={item.icon} />
+                  {item.to === '/' && overdue > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 grid h-4 min-w-4 place-items-center rounded-full bg-blood px-1 text-[10px] font-bold text-white">
+                      {overdue}
+                    </span>
+                  )}
+                </span>
+                <span>{t(item.label)}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </>
   );
 }
