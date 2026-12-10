@@ -1,4 +1,5 @@
 import type { Difficulty } from './config';
+import type { Appearance } from './appearance';
 import type { Equipped } from './shop';
 
 export const TASK_STATUSES = ['UPCOMING', 'COMPLETED', 'CANCELLED', 'OVERDUE'] as const;
@@ -40,6 +41,8 @@ export interface MeDto {
   staminaMax: number;
   /** Echipa din care face parte, dacă există. */
   teamId: string | null;
+  /** Aspectul personajului: gen, piele, păr, ochi. */
+  appearance: Appearance;
   /** Obiectele din magazin echipate (temă, insignă, haine). */
   equipped: Equipped;
   /** Streak Freeze și poțiuni de viață din inventar. */

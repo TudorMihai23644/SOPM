@@ -1,15 +1,16 @@
-import { achievement, shopItem, type MeDto } from '@deadlinehero/shared';
+import { achievement, moodForHp, shopItem, type MeDto } from '@deadlinehero/shared';
 import { Text, View } from 'react-native';
 import { font, space, useTheme } from '../lib/theme';
+import { HeroPortrait } from './HeroPortrait';
 import { Card, StatBar } from './ui';
 import { t } from '../lib/i18n';
 
-/** Avatarul simplificat: expresia după HP, ca în specificații (70–100 energic … 0 KO). */
-function mood(hp: number): { face: string; label: string } {
-  if (hp >= 70) return { face: '😄', label: t('Energic') };
-  if (hp >= 30) return { face: '😐', label: t('Obișnuit') };
-  if (hp > 0) return { face: '😩', label: t('Obosit') };
-  return { face: '💫', label: 'KO' };
+/** Starea după HP, ca în specificații (70–100 energic … 0 KO). */
+function mood(hp: number): string {
+  if (hp >= 70) return t('Energic');
+  if (hp >= 30) return t('Obișnuit');
+  if (hp > 0) return t('Obosit');
+  return 'KO';
 }
 
 export function Hud({ me }: { me: MeDto }) {
@@ -18,9 +19,7 @@ export function Hud({ me }: { me: MeDto }) {
   return (
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Text accessibilityLabel={t('Starea eroului: {0}', m.label)} style={{ fontSize: 40 }}>
-          {m.face}
-        </Text>
+        <HeroPortrait mood={moodForHp(me.hp)} size={64} appearance={me.appearance} equipped={me.equipped} />
         <View style={{ flex: 1 }}>
           <Text style={[font.display, { color: colors.gold, fontSize: 20 }]}>
             {me.nickname}
@@ -28,7 +27,7 @@ export function Hud({ me }: { me: MeDto }) {
             {me.achievements.length > 0 ? ` ${me.achievements.slice(-4).map((code) => achievement(code)?.icon ?? '').join('')}` : ''}
           </Text>
           <Text style={{ color: colors.muted }}>
-            {t('Nivelul')}{' '}{me.level} · {m.label}
+            {t('Nivelul')}{' '}{me.level} · {m}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>

@@ -34,7 +34,13 @@ export class AuthService {
     const passwordHash = await argon2.hash(data.password, ARGON2_OPTIONS);
     try {
       const user = await this.prisma.user.create({
-        data: { email: data.email, nickname: data.nickname, timezone: data.timezone, passwordHash },
+        data: {
+          email: data.email,
+          nickname: data.nickname,
+          timezone: data.timezone,
+          passwordHash,
+          ...(data.appearance && { appearance: data.appearance }),
+        },
       });
       return this.startSession(user.id);
     } catch (error) {

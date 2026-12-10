@@ -1,7 +1,8 @@
-import { registerSchema } from '@deadlinehero/shared';
+import { DEFAULT_APPEARANCE, registerSchema } from '@deadlinehero/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
+import { CharacterEditor } from '../src/components/CharacterEditor';
 import { Body, Button, Card, Field, FormError, Screen, Title } from '../src/components/ui';
 import { fieldErrors } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth';
@@ -19,11 +20,12 @@ function deviceTimezone(): string {
 export default function RegisterScreen() {
   const { register } = useAuth();
   const [values, setValues] = useState({ email: '', nickname: '', password: '' });
+  const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    const payload = { ...values, timezone: deviceTimezone() };
+    const payload = { ...values, appearance, timezone: deviceTimezone() };
     const { data, errors: clientErrors } = validate(registerSchema, payload);
     setErrors(clientErrors);
     if (!data) return;
@@ -70,6 +72,11 @@ export default function RegisterScreen() {
             hint={t('Cel puțin 10 caractere.')}
             onChangeText={(password) => setValues({ ...values, password })}
           />
+        </Card>
+        <Card>
+          <Title size={18}>{t('Personajul tău')}</Title>
+          <Body muted>{t('Îl poți schimba oricând din Profil.')}</Body>
+          <CharacterEditor value={appearance} onChange={setAppearance} />
           <Button title={t('Creează contul')} loading={busy} onPress={() => void submit()} />
         </Card>
         <Button title={t('Am deja cont')} variant="ghost" onPress={() => router.back()} />

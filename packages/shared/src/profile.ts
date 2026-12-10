@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { appearanceSchema } from './appearance';
 import { emailSchema, nicknameSchema, passwordSchema, timezoneSchema } from './schemas';
 
 export const updateProfileSchema = z
@@ -6,6 +7,7 @@ export const updateProfileSchema = z
     {
       nickname: nicknameSchema.optional(),
       timezone: timezoneSchema.optional(),
+      appearance: appearanceSchema.optional(),
     },
     { error: 'Câmp necunoscut sau care nu se poate modifica' },
   )

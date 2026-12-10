@@ -106,7 +106,7 @@ export function ShopPage({ initialUser }: { initialUser: MeDto }) {
         )}
 
         <section aria-labelledby="hero-title" className="panel panel-ornate grid gap-5 p-5 sm:grid-cols-[auto_1fr]">
-          <HeroPortrait mood={moodForHp(me.hp)} size={150} equipped={me.equipped} />
+          <HeroPortrait mood={moodForHp(me.hp)} size={150} equipped={me.equipped} appearance={me.appearance} />
           <div className="space-y-3">
             <h2 id="hero-title" className="font-display text-lg font-bold text-gold">
               {t('Eroul tău')}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { appearanceSchema } from './appearance';
 
 export const DEFAULT_TIMEZONE = 'Europe/Bucharest';
 
@@ -38,6 +39,7 @@ export const registerSchema = z.object({
   password: passwordSchema,
   nickname: nicknameSchema,
   timezone: timezoneSchema.default(DEFAULT_TIMEZONE),
+  appearance: appearanceSchema.optional(),
 });
 export type RegisterInput = z.input<typeof registerSchema>;
 export type RegisterData = z.output<typeof registerSchema>;

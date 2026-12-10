@@ -1,10 +1,11 @@
-import { changePasswordSchema, updateProfileSchema, type MeDto } from '@deadlinehero/shared';
+import { changePasswordSchema, moodForHp, updateProfileSchema, type MeDto } from '@deadlinehero/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
 import { AchievementList } from '../components/Achievements';
 import { Button } from '../components/Button';
+import { CharacterEditor } from '../components/CharacterEditor';
 import { Modal } from '../components/Modal';
 import { TextField } from '../components/TextField';
 import { api } from '../lib/api';
@@ -109,6 +110,48 @@ function ProfileForm({ me }: { me: MeDto }) {
       <Button type="submit" loading={saving}>
         {t('Salvează profilul')}
       </Button>
+    </form>
+  );
+}
+
+/** Personalizarea personajului: aceleași opțiuni ca la crearea contului. */
+function CharacterForm({ me }: { me: MeDto }) {
+  const queryClient = useQueryClient();
+  const [appearance, setAppearance] = useState(me.appearance);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [success, setSuccess] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const changed = JSON.stringify(appearance) !== JSON.stringify(me.appearance);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSuccess(null);
+    setErrors({});
+    setSaving(true);
+    try {
+      queryClient.setQueryData(['me'], await api.updateProfile({ appearance }));
+      setSuccess(t('Personajul a fost salvat.'));
+    } catch (error) {
+      setErrors(serverErrors(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="space-y-4" onSubmit={onSubmit} noValidate>
+      <FormAlert errors={errors} success={success} />
+      <CharacterEditor value={appearance} onChange={(next) => { setAppearance(next); setSuccess(null); }} equipped={me.equipped} mood={moodForHp(me.hp)} />
+      <div className="flex gap-2">
+        <Button type="submit" loading={saving} disabled={!changed}>
+          {t('Salvează personajul')}
+        </Button>
+        {changed && (
+          <Button type="button" variant="ghost" onClick={() => setAppearance(me.appearance)}>
+            {t('Renunță')}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
@@ -325,6 +368,9 @@ export function ProfilePage({ initialUser }: { initialUser: MeDto }) {
         </dl>
         <Section title={t('Profil')}>
           <ProfileForm me={me} />
+        </Section>
+        <Section title={t('Personajul tău')}>
+          <CharacterForm me={me} />
         </Section>
         <Section title={t('Realizări')}>
           <AchievementList me={me} />

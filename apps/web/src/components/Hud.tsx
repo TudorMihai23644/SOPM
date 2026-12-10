@@ -60,7 +60,7 @@ export function Hud({ me }: { me: MeDto }) {
 
   const portrait = (
     <div className="flex h-full items-center justify-center">
-      <HeroPortrait mood={moodForHp(me.hp)} size={120} equipped={me.equipped} />
+      <HeroPortrait mood={moodForHp(me.hp)} size={120} equipped={me.equipped} appearance={me.appearance} />
     </div>
   );
 

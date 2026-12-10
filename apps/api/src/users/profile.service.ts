@@ -62,6 +62,7 @@ export class ProfileService {
         email: true,
         nickname: true,
         timezone: true,
+        appearance: true,
         xpTotal: true,
         level: true,
         hp: true,

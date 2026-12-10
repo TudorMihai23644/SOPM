@@ -8,6 +8,7 @@ export * from './time';
 export * from './types';
 export * from './rules';
 export * from './shop';
+export * from './appearance';
 export * from './achievements';
 export * from './focus';
 export * from './raid';

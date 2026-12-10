@@ -47,6 +47,8 @@ model User {
   lastRolloverDay String?  @map("last_rollover_day") @db.VarChar(10)
   /// Zile de joc curate la rând, numărate de daily-rollover (realizarea „Săptămână curată”).
   cleanDayRun     Int      @default(0) @map("clean_day_run")
+  /// Aspectul personajului (gen, piele, păr, ochi), validat de appearanceSchema din pachetul comun.
+  appearance      Json     @default("{}")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 

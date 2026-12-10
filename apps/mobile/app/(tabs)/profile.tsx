@@ -1,9 +1,10 @@
-import { changePasswordSchema, LOCALE_LABELS, LOCALES, updateProfileSchema, type MeDto, type UpdateProfileInput } from '@deadlinehero/shared';
+import { changePasswordSchema, LOCALE_LABELS, LOCALES, moodForHp, updateProfileSchema, type MeDto, type UpdateProfileInput } from '@deadlinehero/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
+import { CharacterEditor } from '../../src/components/CharacterEditor';
 import { ReminderSettings } from '../../src/components/ReminderSettings';
 import { Body, Button, Card, Field, FormError, Label, Loading, Notice, Screen, Title } from '../../src/components/ui';
 import { api, fieldErrors } from '../../src/lib/api';
@@ -85,6 +86,48 @@ function ProfileForm({ me }: { me: MeDto }) {
         <Button title={t('Folosește fusul telefonului ({0})', device)} variant="ghost" onPress={() => setValues({ ...values, timezone: device })} />
       )}
       <Button title={t('Salvează profilul')} loading={busy} onPress={() => void submit()} />
+    </>
+  );
+}
+
+/** Personalizarea personajului: aceleași opțiuni ca la crearea contului. */
+function CharacterForm({ me }: { me: MeDto }) {
+  const queryClient = useQueryClient();
+  const [appearance, setAppearance] = useState(me.appearance);
+  const [error, setError] = useState<string | undefined>();
+  const [success, setSuccess] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const changed = JSON.stringify(appearance) !== JSON.stringify(me.appearance);
+
+  async function submit() {
+    setSuccess(null);
+    setError(undefined);
+    setBusy(true);
+    try {
+      queryClient.setQueryData(['me'], await api.updateProfile({ appearance }));
+      setSuccess(t('Personajul a fost salvat.'));
+    } catch (e) {
+      setError(Object.values(fieldErrors(e))[0]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <FormError message={error} />
+      <Notice message={success} />
+      <CharacterEditor
+        value={appearance}
+        onChange={(next) => {
+          setAppearance(next);
+          setSuccess(null);
+        }}
+        equipped={me.equipped}
+        mood={moodForHp(me.hp)}
+      />
+      <Button title={t('Salvează personajul')} loading={busy} disabled={!changed} onPress={() => void submit()} />
+      {changed && <Button title={t('Renunță')} variant="ghost" onPress={() => setAppearance(me.appearance)} />}
     </>
   );
 }
@@ -342,6 +385,9 @@ export default function ProfileScreen() {
 
       <Section title={t('Profil')}>
         <ProfileForm me={me} />
+      </Section>
+      <Section title={t('Personajul tău')}>
+        <CharacterForm me={me} />
       </Section>
       <Section title={t('Realizări')}>
         <Achievements me={me} />

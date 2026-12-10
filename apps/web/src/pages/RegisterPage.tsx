@@ -1,8 +1,9 @@
-import { DEFAULT_TIMEZONE, registerSchema } from '@deadlinehero/shared';
+import { DEFAULT_APPEARANCE, DEFAULT_TIMEZONE, registerSchema } from '@deadlinehero/shared';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
+import { CharacterEditor } from '../components/CharacterEditor';
 import { TextField } from '../components/TextField';
 import { useAuth } from '../lib/auth';
 import { serverErrors, validate, type FieldErrors } from '../lib/form-errors';
@@ -20,12 +21,13 @@ export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [values, setValues] = useState({ email: '', nickname: '', password: '' });
+  const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const { data, errors: clientErrors } = validate(registerSchema, { ...values, timezone: browserTimezone() });
+    const { data, errors: clientErrors } = validate(registerSchema, { ...values, appearance, timezone: browserTimezone() });
     setErrors(clientErrors);
     if (!data) return;
     setSubmitting(true);
@@ -72,6 +74,11 @@ export function RegisterPage() {
           error={errors.password}
           onChange={(e) => setValues({ ...values, password: e.target.value })}
         />
+        <fieldset className="space-y-2 border-t-2 border-line pt-4">
+          <legend className="font-display text-sm font-bold text-gold">{t('Personajul tău')}</legend>
+          <p className="text-sm text-muted">{t('Îl poți schimba oricând din Profil.')}</p>
+          <CharacterEditor value={appearance} onChange={setAppearance} />
+        </fieldset>
         <Button type="submit" className="w-full" loading={submitting}>
           {t('Creează eroul')}
         </Button>
