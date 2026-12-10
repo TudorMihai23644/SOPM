@@ -6,7 +6,7 @@
     "scheme": "deadlinehero",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#0b0907",
+    "backgroundColor": "#0a0406",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.deadlinehero"

@@ -123,17 +123,18 @@ export default function QuestLogScreen() {
       <Screen refreshing={active.isRefetching} onRefresh={() => void refresh()}>
         {me.data && <Hud me={me.data} />}
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
+        <View style={{ gap: space.md }}>
           <Title>{t('Tabla de misiuni')}</Title>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Button
+              style={{ flex: 1 }}
               title={t('⏱ Focus')}
               variant="secondary"
               disabled={!online}
               onPress={() => router.push('/focus')}
               accessibilityLabel={t('Mod Focus')}
             />
-            <Button title={t('+ Nouă')} disabled={!online} onPress={() => router.push('/task')} accessibilityLabel={t('Misiune nouă')} />
+            <Button style={{ flex: 1 }} title={`+ ${t('Misiune nouă')}`} disabled={!online} onPress={() => router.push('/task')} accessibilityLabel={t('Misiune nouă')} />
           </View>
         </View>
 

@@ -4,7 +4,7 @@ import { THEME_PALETTES } from '@deadlinehero/shared';
 import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 /**
- * Tokenii de design: aceleași roluri de culoare ca pe web (negru și vin; aurul doar pentru pradă),
+ * Tokenii de design: aceleași roluri de culoare ca pe web (doar negru și roșu),
  * cu variantă deschisă și închisă. Contrastul textului respectă WCAG AA.
  */
 const dark = {
@@ -16,12 +16,13 @@ const dark = {
   muted: '#b9979d',
   gold: '#ea5a72',
   onGold: '#ffffff',
-  coin: '#e8bd5f',
-  ember: '#ff7a45',
+  coin: '#f59aa6',
+  ember: '#ff5d6c',
   blood: '#ff3d4f',
-  heal: '#7cc35a',
-  mana: '#6aa4e6',
-  arcane: '#b297e0',
+  heal: '#ffadb9',
+  mana: '#d8405f',
+  arcane: '#b04a6a',
+  wine: '#6a1228',
 };
 
 const light: typeof dark = {
@@ -33,24 +34,25 @@ const light: typeof dark = {
   muted: '#6e4a52',
   gold: '#8e1b33',
   onGold: '#ffffff',
-  coin: '#855600',
-  ember: '#a3470a',
+  coin: '#9a1f30',
+  ember: '#a3202e',
   blood: '#b0202a',
-  heal: '#2d6f1d',
-  mana: '#1d5ba3',
-  arcane: '#64469f',
+  heal: '#7a1f33',
+  mana: '#6e1024',
+  arcane: '#8e1b33',
+  wine: '#8e1b33',
 };
 
 export type Palette = typeof dark;
 export type ThemeName = 'dark' | 'light';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 10, md: 16 } as const;
+export const radius = { sm: 14, md: 20, pill: 999 } as const;
 /** Ținta tactilă minimă din specificații. */
 export const TOUCH = 44;
 export const font = {
   display: { fontWeight: '800' as const, letterSpacing: 0.5 },
-  label: { fontSize: 12, fontWeight: '700' as const, letterSpacing: 1.2, textTransform: 'uppercase' as const },
+  label: { fontSize: 12, fontWeight: '700' as const, letterSpacing: 0.8, textTransform: 'uppercase' as const },
 };
 
 interface Settings {

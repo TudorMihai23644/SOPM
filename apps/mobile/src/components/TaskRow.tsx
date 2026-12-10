@@ -131,7 +131,7 @@ export function TaskRow({ task, actions, haptics }: { task: TaskDto; actions: Ta
         style={{
           backgroundColor: colors.panel,
           borderColor: task.status === 'OVERDUE' ? colors.blood : colors.line,
-          borderWidth: 2,
+          borderWidth: 1,
           borderRadius: radius.md,
           padding: space.md,
           gap: space.sm,

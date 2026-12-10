@@ -219,7 +219,7 @@ function QuestBoard({ team, me, haptics }: { team: TeamDto; me: MeDto; haptics: 
 
   return (
     <View style={{ gap: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
         <Title size={20}>{t('Shared Quests')}</Title>
         <Button title={t('+ Quest')} disabled={tooSmall} accessibilityLabel={t('Shared Quest nou')} onPress={() => router.push('/quest-new')} />
       </View>

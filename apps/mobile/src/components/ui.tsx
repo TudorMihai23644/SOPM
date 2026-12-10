@@ -69,7 +69,7 @@ export function Card({ children, style, tone }: { children: ReactNode; style?: S
 export function Title({ children, size = 22 }: { children: ReactNode; size?: number }) {
   const { colors } = useTheme();
   return (
-    <Text accessibilityRole="header" style={[font.display, { color: colors.gold, fontSize: size }]}>
+    <Text accessibilityRole="header" style={[font.display, { color: colors.ink, fontSize: size, flexShrink: 1 }]}>
       {children}
     </Text>
   );
@@ -126,7 +126,13 @@ export function Button({
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={p.fg} /> : <Text style={[font.label, { color: p.fg, fontSize: 14 }]}>{title}</Text>}
+      {loading ? (
+        <ActivityIndicator color={p.fg} />
+      ) : (
+        <Text numberOfLines={1} style={{ color: p.fg, fontSize: 15, fontWeight: '700' }}>
+          {title}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -204,7 +210,7 @@ export function StatBar({ label, value, max, kind }: { label: string; value: num
           {value} / {max}
         </Text>
       </View>
-      <View style={[styles.track, { borderColor: colors.line, backgroundColor: colors.bg }]}>
+      <View style={[styles.track, { backgroundColor: colors.panel2 }]}>
         <Animated.View style={[{ height: '100%', backgroundColor: color, borderRadius: 999 }, fill]} />
       </View>
     </View>
@@ -214,8 +220,8 @@ export function StatBar({ label, value, max, kind }: { label: string; value: num
 /** Stare cu pictogramă și text (nu doar culoare). */
 export function Badge({ icon, text, color }: { icon: string; text: string; color: string }) {
   return (
-    <View style={[styles.badge, { borderColor: color }]}>
-      <Text style={[font.label, { color, fontSize: 11 }]}>
+    <View style={[styles.badge, { backgroundColor: color.startsWith('#') && color.length === 7 ? `${color}26` : 'transparent' }]}>
+      <Text style={{ color, fontSize: 12, fontWeight: '700' }}>
         {icon} {text}
       </Text>
     </View>
@@ -250,15 +256,15 @@ export const styles = StyleSheet.create({
     minHeight: TOUCH,
     minWidth: TOUCH,
     paddingHorizontal: space.lg,
-    borderWidth: 2,
-    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  input: { minHeight: TOUCH, borderWidth: 2, borderRadius: radius.sm, paddingHorizontal: space.md, fontSize: 16 },
-  alert: { borderWidth: 2, borderRadius: radius.sm, padding: space.md },
+  input: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md, fontSize: 16 },
+  alert: { borderWidth: 1, borderRadius: radius.sm, padding: space.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  track: { height: 12, borderWidth: 1, borderRadius: 999, overflow: 'hidden' },
-  badge: { borderWidth: 1, borderRadius: 2, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start' },
-  empty: { borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.md, padding: space.xl, gap: space.md, alignItems: 'center' },
+  track: { height: 8, borderWidth: 0, borderRadius: 999, overflow: 'hidden' },
+  badge: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' },
+  empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, padding: space.xl, gap: space.md, alignItems: 'center' },
 });

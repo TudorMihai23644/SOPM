@@ -70,7 +70,7 @@ export default function ShopScreen() {
 
   return (
     <Screen onRefresh={() => void Promise.all([shop.refetch(), queryClient.invalidateQueries({ queryKey: ['me'] })])}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm }}>
         <Title>{t('Magazinul')}</Title>
         <Text accessibilityLabel={t('{0} monede de aur', me.coins)} style={[font.display, { color: colors.gold, fontSize: 20 }]}>
           ◈ {me.coins}

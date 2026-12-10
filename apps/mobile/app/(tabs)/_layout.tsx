@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
-import { Text, View, type ColorValue } from 'react-native';
+import { View, type ColorValue } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { api } from '../../src/lib/api';
@@ -12,9 +13,22 @@ import { useAuth } from '../../src/lib/auth';
 import { useTheme } from '../../src/lib/theme';
 import { t } from '../../src/lib/i18n';
 
-function icon(glyph: string) {
+/** Pictogramele filelor, desenate cu linie, la fel ca bara laterală de pe web. */
+const ICONS = {
+  quests: [<Path key="a" d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />],
+  team: [<Circle key="a" cx="9" cy="8" r="3.5" />, <Path key="b" d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6" />],
+  shop: [<Path key="a" d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8z" />, <Path key="b" d="M9 10V6a3 3 0 0 1 6 0v4" />],
+  history: [<Path key="a" d="M3 12a9 9 0 1 0 3-6.7L3 8" />, <Path key="b" d="M3 3v5h5M12 7v5l4 2" />],
+  profile: [<Circle key="a" cx="12" cy="8" r="4" />, <Path key="b" d="M4 21a8 8 0 0 1 16 0" />],
+};
+
+function icon(name: keyof typeof ICONS) {
   return function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ color, fontSize: 20 }}>{glyph}</Text>;
+    return (
+      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        {ICONS[name]}
+      </Svg>
+    );
   };
 }
 
@@ -66,15 +80,15 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarActiveTintColor: colors.gold,
           tabBarInactiveTintColor: colors.muted,
-          tabBarStyle: { backgroundColor: colors.panel, borderTopColor: colors.line, borderTopWidth: 2, minHeight: 60 },
-          tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+          tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.line, borderTopWidth: 1 },
+          tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t('Misiuni'), tabBarIcon: icon('⚔') }} />
-        <Tabs.Screen name="team" options={{ title: t('Echipa'), tabBarIcon: icon('⛨') }} />
-        <Tabs.Screen name="shop" options={{ title: t('Magazin'), tabBarIcon: icon('◈') }} />
-        <Tabs.Screen name="history" options={{ title: t('Istoric'), tabBarIcon: icon('📜') }} />
-        <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('☰') }} />
+        <Tabs.Screen name="index" options={{ title: t('Misiuni'), tabBarIcon: icon('quests') }} />
+        <Tabs.Screen name="team" options={{ title: t('Echipa'), tabBarIcon: icon('team') }} />
+        <Tabs.Screen name="shop" options={{ title: t('Magazin'), tabBarIcon: icon('shop') }} />
+        <Tabs.Screen name="history" options={{ title: t('Istoric'), tabBarIcon: icon('history') }} />
+        <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('profile') }} />
       </Tabs>
     </View>
   );
